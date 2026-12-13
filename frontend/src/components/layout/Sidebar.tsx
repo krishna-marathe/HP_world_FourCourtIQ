@@ -1,4 +1,4 @@
-﻿import {
+import {
   BrainCircuit,
   ChartNoAxesCombined,
   Database,
@@ -56,7 +56,7 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) 
   return (
     <aside
       aria-label="Primary navigation"
-      className={`fixed inset-y-0 left-0 z-30 flex flex-col border-r border-border bg-sidebar transition-all duration-150 lg:static ${
+      className={`fixed inset-y-0 left-0 z-30 flex flex-col border-r border-border bg-sidebar transition-all duration-150 lg:sticky lg:top-0 lg:h-screen ${
         collapsed ? "w-[72px]" : "w-[252px]"
       } ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
     >

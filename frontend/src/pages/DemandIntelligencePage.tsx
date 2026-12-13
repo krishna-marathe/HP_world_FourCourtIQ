@@ -30,8 +30,8 @@ import { Accordion } from "../components/ui/Accordion";
 import { ChartContainer } from "../components/ui/ChartContainer";
 import { CopyableId } from "../components/ui/CopyableId";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
-import { useToast } from "../context/ToastContext";
-import { useWorkspace } from "../context/WorkspaceContext";
+import { useToast } from "../hooks/useAppContexts";
+import { useWorkspace } from "../hooks/useAppContexts";
 import {
   formatDateTime,
   formatFrequencyLabel,
@@ -236,28 +236,32 @@ export function DemandIntelligencePage() {
         />
       ) : (
         <div className="space-y-6">
-          {forecastsQuery.data && forecastsQuery.data.items.length > 1 ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-text-muted">Saved Forecasts:</span>
-              {forecastsQuery.data.items.slice(0, 6).map((fc) => (
-                <button
-                  key={fc.id}
-                  type="button"
-                  onClick={() => setSelectedForecastId(fc.id)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs ${
-                    fc.id === activeForecast.id
-                      ? "border-primary bg-nav-selected-bg text-nav-selected-text font-medium"
-                      : "border-border bg-surface text-text-secondary hover:bg-surface-hover"
-                  }`}
-                >
-                  {fc.name} · {formatDateTime(fc.created_at)}
-                </button>
-              ))}
-            </div>
+          {forecastsQuery.data && forecastsQuery.data.items.length > 0 ? (
+            <section className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+              <label
+                htmlFor="fc-history-select"
+                className="block text-xs font-medium text-text-secondary"
+              >
+                Select Saved Forecast ({forecastsQuery.data.items.length} available)
+              </label>
+              <select
+                id="fc-history-select"
+                value={activeForecast.id}
+                onChange={(e) => setSelectedForecastId(e.target.value)}
+                className="mt-1.5 h-10 w-full max-w-xl rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
+              >
+                {forecastsQuery.data.items.map((fc) => (
+                  <option key={fc.id} value={fc.id}>
+                    {fc.name} | {formatMethodLabel(fc.selected_method)} |{" "}
+                    {formatDateTime(fc.created_at)} | #{fc.id.slice(0, 8)}
+                  </option>
+                ))}
+              </select>
+            </section>
           ) : null}
 
           <ChartContainer
-            title={`${activeForecast.name} â€” ${formatMethodLabel(activeForecast.selected_method)}`}
+            title={`${activeForecast.name} — ${formatMethodLabel(activeForecast.selected_method)}`}
             description={`Created ${formatDateTime(activeForecast.created_at)} · Horizon: ${activeForecast.forecast_period_count} periods`}
             unit="entities"
             limitation="Forecast uncertainty bounds are unavailable in this release and are intentionally not fabricated."

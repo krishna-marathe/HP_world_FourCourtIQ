@@ -1,6 +1,7 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 
-import { ThemePreference, useTheme } from "../../context/ThemeContext";
+import { ThemePreference } from "../../context/contextInstances";
+import { useTheme } from "../../hooks/useAppContexts";
 
 const OPTIONS: Array<{ value: ThemePreference; label: string; icon: typeof Sun }> = [
   { value: "light", label: "Light", icon: Sun },

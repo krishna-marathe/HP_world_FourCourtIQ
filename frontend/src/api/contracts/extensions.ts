@@ -12,6 +12,12 @@ export interface FinancialCalculationItem {
   result_amount_major: string;
   methodology_version: string;
   source_classification: string;
+  explanation?: {
+    quantity_difference?: string;
+    unit_value?: string;
+    rounding_policy?: string;
+    formula?: string;
+  };
   limitations: string[];
   created_at: string;
 }

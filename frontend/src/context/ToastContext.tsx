@@ -1,19 +1,13 @@
 import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
-import { createContext, ReactNode, useCallback, useContext, useState } from "react";
+import { ReactNode, useCallback, useState } from "react";
 
-type ToastTone = "success" | "error" | "info";
+import { ToastContext, ToastTone } from "./contextInstances";
 
 interface ToastItem {
   id: string;
   message: string;
   tone: ToastTone;
 }
-
-interface ToastContextValue {
-  notify: (message: string, tone?: ToastTone) => void;
-}
-
-const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -34,10 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ notify }}>
       {children}
-      <div
-        aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2"
-      >
+      <div aria-live="polite" className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2">
         {toasts.map((t) => {
           const Icon =
             t.tone === "success" ? CircleCheck : t.tone === "error" ? CircleAlert : Info;
@@ -68,10 +59,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   );
-}
-
-export function useToast(): ToastContextValue {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast must be used within ToastProvider");
-  return ctx;
 }

@@ -7,6 +7,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -24,7 +25,7 @@ import { ChartContainer } from "../components/ui/ChartContainer";
 import { CopyableId } from "../components/ui/CopyableId";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
 import { Tabs } from "../components/ui/Tabs";
-import { useWorkspace } from "../context/WorkspaceContext";
+import { useWorkspace } from "../hooks/useAppContexts";
 import {
   formatDateTime,
   formatMetricLabel,
@@ -192,6 +193,14 @@ export function ScenarioComparisonPage() {
                         {chartData.map((entry, idx) => (
                           <Cell key={idx} fill={entry.fill} />
                         ))}
+                        <LabelList
+                          dataKey="value"
+                          position="top"
+                          formatter={(val: unknown) =>
+                            typeof val === "number" ? val.toFixed(4) : String(val ?? "")
+                          }
+                          style={{ fill: "var(--color-text-secondary)", fontSize: 11 }}
+                        />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -226,15 +235,15 @@ export function ScenarioComparisonPage() {
                               {formatMetricLabel(m.metric_code)}
                             </td>
                             <td className="py-2.5 pr-4">
-                              {m.baseline_value !== null ? m.baseline_value.toFixed(4) : "â€”"}
+                              {m.baseline_value !== null ? m.baseline_value.toFixed(4) : "—"}
                             </td>
                             <td className="py-2.5 pr-4">
-                              {m.alternative_value !== null ? m.alternative_value.toFixed(4) : "â€”"}
+                              {m.alternative_value !== null ? m.alternative_value.toFixed(4) : "—"}
                             </td>
                             <td className="py-2.5 pr-4 font-medium">
                               {m.absolute_difference !== null
                                 ? `${m.absolute_difference >= 0 ? "+" : ""}${m.absolute_difference.toFixed(4)}`
-                                : "â€”"}
+                                : "—"}
                             </td>
                             <td className="py-2.5 pr-4">
                               {m.relative_difference_percent !== null
@@ -272,19 +281,19 @@ export function ScenarioComparisonPage() {
                 <div className="rounded-lg border border-border bg-surface-elevated p-3">
                   <dt className="text-text-muted">Random Seed</dt>
                   <dd className="mt-1 font-mono text-text-primary">
-                    {String(assumptionsQuery.data.reproducibility.seed ?? "â€”")}
+                    {String(assumptionsQuery.data.reproducibility.seed ?? "—")}
                   </dd>
                 </div>
                 <div className="rounded-lg border border-border bg-surface-elevated p-3">
                   <dt className="text-text-muted">SimPy Engine</dt>
                   <dd className="mt-1 font-mono text-text-primary">
-                    v{String(assumptionsQuery.data.reproducibility.simpy_version ?? "â€”")}
+                    v{String(assumptionsQuery.data.reproducibility.simpy_version ?? "—")}
                   </dd>
                 </div>
                 <div className="rounded-lg border border-border bg-surface-elevated p-3">
                   <dt className="text-text-muted">Configuration Hash</dt>
                   <dd className="mt-1 font-mono text-text-primary">
-                    {String(assumptionsQuery.data.reproducibility.configuration_hash ?? "â€”").slice(
+                    {String(assumptionsQuery.data.reproducibility.configuration_hash ?? "—").slice(
                       0,
                       12
                     )}

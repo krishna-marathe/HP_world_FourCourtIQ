@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   BrainCircuit,
@@ -76,8 +76,11 @@ export function OverviewPage() {
       detail: "Baseline vs. alternative evidence",
       to: "/scenario-comparison",
       icon: GitCompareArrows,
-      state: (summary?.recent_experiments.length ?? 0) > 0 ? "Available" : "Not started",
-      tone: (summary?.recent_experiments.length ?? 0) > 0 ? ("info" as const) : ("neutral" as const),
+      state: (summary?.recent_experiments.length ?? 0) > 0 ? "Completed" : "Not started",
+      tone:
+        (summary?.recent_experiments.length ?? 0) > 0
+          ? ("success" as const)
+          : ("neutral" as const),
     },
     {
       step: "05",

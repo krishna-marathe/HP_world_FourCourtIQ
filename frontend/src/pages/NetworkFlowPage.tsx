@@ -1,10 +1,9 @@
-﻿import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useState } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,12 +15,15 @@ import { DataSourceBadge } from "../components/feedback/DataSourceBadge";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { PageHeader } from "../components/layout/PageHeader";
 import { ChartContainer } from "../components/ui/ChartContainer";
+import { CopyableId } from "../components/ui/CopyableId";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
-import { useToast } from "../context/ToastContext";
+import { Tabs } from "../components/ui/Tabs";
+import { useToast } from "../hooks/useAppContexts";
 
 export function NetworkFlowPage() {
   const queryClient = useQueryClient();
   const { notify } = useToast();
+  const [metricTab, setMetricTab] = useState("THROUGHPUT");
   const [code, setCode] = useState("ANON-SYN-01");
   const [name, setName] = useState("Synthetic Cluster A");
   const [waitP90, setWaitP90] = useState(0.35);
@@ -52,9 +54,8 @@ export function NetworkFlowPage() {
 
   const chartData =
     bmQuery.data?.items.map((item) => ({
-      entity: item.anonymous_code,
-      wait_p90: item.metrics.WAIT_P90 ?? 0,
-      throughput: item.metrics.THROUGHPUT ?? 0,
+      entity: `${item.anonymous_code} (#${item.id.slice(0, 6)})`,
+      value: metricTab === "THROUGHPUT" ? (item.metrics.THROUGHPUT ?? 0) : (item.metrics.WAIT_P90 ?? 0),
     })) ?? [];
 
   return (
@@ -132,9 +133,24 @@ export function NetworkFlowPage() {
       ) : (
         <div className="space-y-6">
           <ChartContainer
-            title="Anonymous Aggregate Benchmark Comparison"
-            description="Side-by-side comparison of compatible aggregate throughput and waiting time summaries."
-            limitation="Entities are anonymous synthetic/aggregate records; no physical station locations are modelled."
+            title={
+              metricTab === "THROUGHPUT"
+                ? "Anonymous Benchmark: Mean Throughput Rate"
+                : "Anonymous Benchmark: 90th Percentile Waiting Time"
+            }
+            description="Single-unit comparison across anonymous aggregate summaries."
+            unit={metricTab === "THROUGHPUT" ? "entities / period" : "abstract time units"}
+            limitation="Incompatible units are separated into dedicated tabs; entities are anonymous synthetic/aggregate summaries."
+            actions={
+              <Tabs
+                activeTab={metricTab}
+                onChange={setMetricTab}
+                tabs={[
+                  { id: "THROUGHPUT", label: "Throughput (entities/period)" },
+                  { id: "WAIT_P90", label: "90th Pct Wait (time units)" },
+                ]}
+              />
+            }
           >
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -149,9 +165,12 @@ export function NetworkFlowPage() {
                       color: "var(--color-text-primary)",
                     }}
                   />
-                  <Legend />
-                  <Bar dataKey="throughput" name="Throughput" fill="var(--chart-alt-a)" />
-                  <Bar dataKey="wait_p90" name="90th Pct Wait" fill="var(--chart-alt-extra)" />
+                  <Bar
+                    dataKey="value"
+                    name={metricTab === "THROUGHPUT" ? "Throughput" : "90th Pct Wait"}
+                    fill={metricTab === "THROUGHPUT" ? "var(--chart-alt-a)" : "var(--chart-alt-extra)"}
+                    radius={[4, 4, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -175,15 +194,18 @@ export function NetworkFlowPage() {
                 <tbody className="divide-y divide-border/60 tabular-nums">
                   {bmQuery.data.items.map((item) => (
                     <tr key={item.id}>
-                      <td className="py-2.5 pr-4 font-mono text-text-primary">
-                        {item.anonymous_code}
+                      <td className="py-2.5 pr-4">
+                        <div className="font-mono text-text-primary">{item.anonymous_code}</div>
+                        <div className="mt-0.5">
+                          <CopyableId id={item.id} />
+                        </div>
                       </td>
                       <td className="py-2.5 pr-4">{item.display_name}</td>
                       <td className="py-2.5 pr-4">
                         <DataSourceBadge sourceType={item.source_type} />
                       </td>
-                      <td className="py-2.5 pr-4">{item.metrics.THROUGHPUT ?? "â€”"}</td>
-                      <td className="py-2.5">{item.metrics.WAIT_P90 ?? "â€”"}</td>
+                      <td className="py-2.5 pr-4">{item.metrics.THROUGHPUT ?? "—"}</td>
+                      <td className="py-2.5">{item.metrics.WAIT_P90 ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>

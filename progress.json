@@ -10,9 +10,10 @@
   },
   "current_phase": "08",
   "last_approved_phase": "00",
-  "last_completed_report": "quality/reports/phase-08.md",
+  "last_completed_report": "quality/reports/product-experience-v3.md",
   "next_available_phase": null,
   "status": "READY_FOR_REVIEW",
+  "latest_refinement_report": "quality/reports/product-experience-v3.md",
   "phases": [
     {
       "id": "00",

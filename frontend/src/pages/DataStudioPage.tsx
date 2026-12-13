@@ -33,8 +33,8 @@ import { MetricCard } from "../components/ui/MetricCard";
 import { PaginationControls } from "../components/ui/PaginationControls";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
 import { Tabs } from "../components/ui/Tabs";
-import { useToast } from "../context/ToastContext";
-import { useWorkspace } from "../context/WorkspaceContext";
+import { useToast } from "../hooks/useAppContexts";
+import { useWorkspace } from "../hooks/useAppContexts";
 import {
   formatDateTime,
   formatFrequencyLabel,
@@ -231,7 +231,7 @@ export function DataStudioPage() {
                 </select>
               </label>
               <label className="text-xs text-text-secondary">
-                Periods (1â€“10,000)
+                Periods (1–10,000)
                 <input
                   type="number"
                   min={1}
@@ -458,10 +458,11 @@ export function DataStudioPage() {
 
           {recordsQuery.data ? (
             <ChartContainer
-              title={`Historical Demand Profile${activeDataset ? ` â€” ${activeDataset.name}` : ""}`}
-              description="Observed demand_count across the selected page of chronological periods."
+              title={`Historical Demand Profile${activeDataset ? ` — ${activeDataset.name}` : ""}`}
+              description={`Showing page ${recordsQuery.data.pagination.page} of ${recordsQuery.data.pagination.total_pages} (${recordsQuery.data.items.length} of ${recordsQuery.data.pagination.total_items} total observations).`}
               unit="entities"
               sourceType={activeDataset?.source_type}
+              limitation="Chart reflects the currently displayed page of observations; use pagination below to inspect additional periods."
             >
               <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">

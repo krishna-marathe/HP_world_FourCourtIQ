@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import {
   createRecommendation,
+  fetchRecommendationEvidence,
   fetchRecommendations,
   RecommendationDetail,
 } from "../api/contracts/decisions";
@@ -17,14 +18,21 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { Accordion } from "../components/ui/Accordion";
 import { CopyableId } from "../components/ui/CopyableId";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
-import { useToast } from "../context/ToastContext";
-import { useWorkspace } from "../context/WorkspaceContext";
+import { useToast } from "../hooks/useAppContexts";
+import { useWorkspace } from "../hooks/useAppContexts";
 import {
   formatDateTime,
   formatObjectiveLabel,
   formatOutcomeLabel,
   formatShortId,
 } from "../utils/formatters";
+
+function humanizeInterpretation(text: string): string {
+  return text
+    .replace(/\bWAIT_P90\b/g, "90th percentile waiting time")
+    .replace(/\bWAIT_MEDIAN\b/g, "median waiting time")
+    .replace(/\bTHROUGHPUT\b/g, "throughput rate");
+}
 
 function outcomeTone(
   outcome: RecommendationDetail["decision_outcome"]
@@ -60,6 +68,12 @@ export function DecisionIntelligencePage() {
 
   const activeRec =
     recsQuery.data?.items.find((r) => r.id === selectedRecId) ?? recsQuery.data?.items[0] ?? null;
+
+  const evidenceQuery = useQuery({
+    queryKey: ["recommendation-evidence", activeRec?.id],
+    queryFn: () => fetchRecommendationEvidence(activeRec!.id),
+    enabled: Boolean(activeRec?.id),
+  });
 
   const evalMutation = useMutation({
     mutationFn: createRecommendation,
@@ -141,7 +155,7 @@ export function DecisionIntelligencePage() {
             </select>
           </label>
           <label className="text-xs text-text-secondary">
-            Max Utilization Constraint (0.05â€“1.0)
+            Max Utilization Constraint (0.05–1.0)
             <input
               type="number"
               step="0.05"
@@ -197,7 +211,7 @@ export function DecisionIntelligencePage() {
             </div>
 
             <p className="mt-4 rounded-lg border border-border bg-surface-elevated p-3.5 text-sm text-text-primary">
-              {activeRec.explanation.advisory_interpretation}
+              {humanizeInterpretation(activeRec.explanation.advisory_interpretation)}
             </p>
 
             <div className="mt-5">
@@ -220,6 +234,36 @@ export function DecisionIntelligencePage() {
               </div>
             </div>
           </section>
+
+          {evidenceQuery.data && evidenceQuery.data.length > 0 ? (
+            <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+              <h3 className="mb-3 text-sm font-semibold text-text-primary">
+                Persisted Supporting Evidence ({evidenceQuery.data.length} records)
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border uppercase text-text-muted">
+                    <tr>
+                      <th className="py-2 pr-4">Evidence Type</th>
+                      <th className="py-2 pr-4">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {evidenceQuery.data.map((ev) => (
+                      <tr key={ev.id}>
+                        <td className="py-2 pr-4 font-medium text-text-primary">
+                          {ev.evidence_type.replace(/_/g, " ")}
+                        </td>
+                        <td className="py-2 font-mono text-text-secondary">
+                          {JSON.stringify(ev.evidence)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : null}
 
           <Accordion
             title="Decision Methodology & Analytical Limitations"

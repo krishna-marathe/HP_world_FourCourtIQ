@@ -14,8 +14,8 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { Accordion } from "../components/ui/Accordion";
 import { CopyableId } from "../components/ui/CopyableId";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
-import { useToast } from "../context/ToastContext";
-import { useWorkspace } from "../context/WorkspaceContext";
+import { useToast } from "../hooks/useAppContexts";
+import { useWorkspace } from "../hooks/useAppContexts";
 import { formatDateTime, formatShortId } from "../utils/formatters";
 
 export function RevenueGuardPage() {
@@ -169,7 +169,62 @@ export function RevenueGuardPage() {
           description="Enter an explicit user-supplied unit value assumption above to compute an illustrative estimate."
         />
       ) : (
-        <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+        <div className="space-y-5">
+          {(() => {
+            const latest = calcsQuery.data.items[0];
+            const qtyDiff = latest.explanation?.quantity_difference ?? "—";
+            const unitVal = latest.explanation?.unit_value ?? String(latest.assumptions.unit_value ?? "—");
+            const formattedInr = new Intl.NumberFormat("en-IN", {
+              style: "currency",
+              currency: latest.currency_code || "INR",
+              minimumFractionDigits: 2,
+            }).format(Number(latest.result_amount_major));
+            return (
+              <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+                      Latest Illustrative Calculation Breakdown
+                    </span>
+                    <h3 className="mt-1 text-xl font-semibold tabular-nums text-text-primary">
+                      {formattedInr}
+                    </h3>
+                    <p className="mt-1 text-xs text-text-secondary">
+                      Conditional on user-supplied assumption ({latest.currency_code} {unitVal} per
+                      entity). Not verified profit or realized savings.
+                    </p>
+                  </div>
+                  <DataSourceBadge sourceType={latest.source_classification} />
+                </div>
+                <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                    <dt className="text-text-muted">Originating Run</dt>
+                    <dd className="mt-1">
+                      <CopyableId id={latest.experiment_run_id} label="Run" />
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                    <dt className="text-text-muted">Quantity Difference (D)</dt>
+                    <dd className="mt-1 font-mono text-text-primary">{qtyDiff} entities</dd>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                    <dt className="text-text-muted">Unit Value Assumption (V)</dt>
+                    <dd className="mt-1 font-mono text-text-primary">
+                      {latest.currency_code} {unitVal}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                    <dt className="text-text-muted">Expression (D × V)</dt>
+                    <dd className="mt-1 font-mono text-text-primary">
+                      {qtyDiff} × {unitVal} = {formattedInr}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            );
+          })()}
+
+          <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
           <h3 className="mb-3 text-sm font-semibold text-text-primary">
             Persisted Illustrative Calculations
           </h3>
@@ -209,7 +264,7 @@ export function RevenueGuardPage() {
                         {c.currency_code} {c.result_amount_major}
                       </td>
                       <td className="py-2.5 pr-4 font-mono text-text-secondary">
-                        {String(c.assumptions.unit_value ?? "â€”")}
+                        {String(c.assumptions.unit_value ?? "—")}
                       </td>
                       <td className="py-2.5 text-text-muted">{formatDateTime(c.created_at)}</td>
                     </tr>
@@ -218,7 +273,8 @@ export function RevenueGuardPage() {
               </tbody>
             </table>
           </div>
-        </section>
+          </section>
+        </div>
       )}
 
       <Accordion

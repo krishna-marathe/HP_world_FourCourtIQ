@@ -87,6 +87,23 @@ export function createRecommendation(payload: {
   });
 }
 
+export interface RecommendationEvidenceItem {
+  id: string;
+  evidence_type: string;
+  scenario_id: string | null;
+  metric_result_id: string | null;
+  evidence: Record<string, unknown>;
+  display_order: number;
+}
+
 export function fetchRecommendations(page = 1, pageSize = 20): Promise<RecommendationListData> {
   return apiRequest<RecommendationListData>(`/recommendations?page=${page}&page_size=${pageSize}`);
+}
+
+export function fetchRecommendationEvidence(
+  recommendationId: string
+): Promise<RecommendationEvidenceItem[]> {
+  return apiRequest<RecommendationEvidenceItem[]>(
+    `/recommendations/${recommendationId}/evidence`
+  );
 }

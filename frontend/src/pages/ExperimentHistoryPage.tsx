@@ -11,7 +11,7 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { CopyableId } from "../components/ui/CopyableId";
 import { Drawer } from "../components/ui/Drawer";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
-import { useWorkspace } from "../context/WorkspaceContext";
+import { useWorkspace } from "../hooks/useAppContexts";
 import { formatDateTime, formatStatusLabel } from "../utils/formatters";
 
 export function ExperimentHistoryPage() {

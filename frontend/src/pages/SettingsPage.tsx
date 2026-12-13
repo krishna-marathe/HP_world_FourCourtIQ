@@ -5,8 +5,8 @@ import { fetchPreferences, updatePreference } from "../api/contracts/extensions"
 import { fetchApplicationInfo } from "../api/contracts/platform";
 import { PageHeader } from "../components/layout/PageHeader";
 import { ThemeSelector } from "../components/ui/ThemeSelector";
-import { useTheme } from "../context/ThemeContext";
-import { useToast } from "../context/ToastContext";
+import { useTheme } from "../hooks/useAppContexts";
+import { useToast } from "../hooks/useAppContexts";
 
 export function SettingsPage() {
   const queryClient = useQueryClient();
@@ -60,7 +60,7 @@ export function SettingsPage() {
       >
         <h2 className="text-sm font-semibold text-text-primary">Display Formatting</h2>
         <label className="block max-w-xs text-xs text-text-secondary">
-          Metric Decimal Places (2â€“6)
+          Metric Decimal Places (2–6)
           <input
             type="number"
             min={2}

@@ -22,7 +22,6 @@ import {
   fetchExperiments,
 } from "../api/contracts/experiments";
 import { ApiClientError } from "../api/errors";
-import { DataSourceBadge } from "../components/feedback/DataSourceBadge";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
 import { StatusIndicator } from "../components/feedback/StatusIndicator";
@@ -30,8 +29,8 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { ChartContainer } from "../components/ui/ChartContainer";
 import { CopyableId } from "../components/ui/CopyableId";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
-import { useToast } from "../context/ToastContext";
-import { useWorkspace } from "../context/WorkspaceContext";
+import { useToast } from "../hooks/useAppContexts";
+import { useWorkspace } from "../hooks/useAppContexts";
 import {
   formatDateTime,
   formatMetricLabel,
@@ -167,7 +166,7 @@ export function SimulationLabPage() {
     <div className="space-y-6">
       <PageHeader
         title="Simulation Lab"
-        description="Configure and execute generic fictional SimPy service-queue experiments (1 baseline + â‰¥2 alternatives)."
+        description="Configure and execute generic fictional SimPy service-queue experiments (1 baseline + ≥2 alternatives)."
         actions={
           activeRunId ? (
             <Link
@@ -259,7 +258,7 @@ export function SimulationLabPage() {
               />
             </label>
             <label className="text-xs text-text-secondary">
-              Replications (1â€“100)
+              Replications (1–100)
               <input
                 type="number"
                 min={1}
@@ -341,35 +340,27 @@ export function SimulationLabPage() {
       ) : (
         <div className="space-y-6">
           <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
-            <h3 className="mb-3 text-sm font-semibold text-text-primary">
-              Persisted Experiments
-            </h3>
-            <div className="flex flex-wrap gap-2.5">
-              {experimentsQuery.data.items.map((exp) => {
-                const isSelected = exp.latest_run_id === activeRunId;
-                return (
-                  <button
-                    key={exp.id}
-                    type="button"
-                    onClick={() => exp.latest_run_id && setSelectedRunId(exp.latest_run_id)}
-                    className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors ${
-                      isSelected
-                        ? "border-primary bg-nav-selected-bg text-nav-selected-text"
-                        : "border-border bg-surface-elevated text-text-secondary hover:bg-surface-hover"
-                    }`}
-                  >
-                    <div className="font-semibold text-text-primary">{exp.name}</div>
-                    <div className="mt-0.5 text-[11px] text-text-muted">
-                      {formatDateTime(exp.created_at)}
-                    </div>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <DataSourceBadge sourceType={exp.source_type} />
-                      <StatusIndicator label={formatStatusLabel(exp.status)} tone="success" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <label
+              htmlFor="sim-exp-select"
+              className="block text-xs font-medium text-text-secondary"
+            >
+              Select Stored Experiment ({experimentsQuery.data.items.length} persisted)
+            </label>
+            <select
+              id="sim-exp-select"
+              value={activeRunId ?? ""}
+              onChange={(e) => e.target.value && setSelectedRunId(e.target.value)}
+              className="mt-1.5 h-10 w-full max-w-xl rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
+            >
+              {experimentsQuery.data.items
+                .filter((exp) => exp.latest_run_id)
+                .map((exp) => (
+                  <option key={exp.id} value={exp.latest_run_id!}>
+                    {exp.name} | {formatStatusLabel(exp.status)} | {formatDateTime(exp.created_at)}{" "}
+                    | #{exp.latest_run_id!.slice(0, 8)}
+                  </option>
+                ))}
+            </select>
           </section>
 
           {resultsQuery.data ? (

@@ -69,7 +69,7 @@ test("V2 full 10-module workflow, dual-theme screenshots, axe a11y, and 6 viewpo
     await expect(page.getByRole("heading", { name: r.heading })).toBeVisible();
     await page.waitForTimeout(250);
     await page.screenshot({
-      path: `../quality/evidence/ui-ux-refinement/screenshots/dark/${r.slug}.png`,
+      path: `../quality/evidence/product-experience-v3/screenshots/dark/${r.slug}.png`,
       fullPage: true,
     });
   }
@@ -88,7 +88,7 @@ test("V2 full 10-module workflow, dual-theme screenshots, axe a11y, and 6 viewpo
     await expect(page.getByRole("heading", { name: r.heading })).toBeVisible();
     await page.waitForTimeout(250);
     await page.screenshot({
-      path: `../quality/evidence/ui-ux-refinement/screenshots/light/${r.slug}.png`,
+      path: `../quality/evidence/product-experience-v3/screenshots/light/${r.slug}.png`,
       fullPage: true,
     });
   }
@@ -108,7 +108,7 @@ test("V2 full 10-module workflow, dual-theme screenshots, axe a11y, and 6 viewpo
     expect(hasOverflow, `Horizontal overflow at ${vp.name}`).toBe(false);
     if (vp.width === 390 || vp.width === 768 || vp.width === 1280) {
       await page.screenshot({
-        path: `../quality/evidence/ui-ux-refinement/screenshots/responsive/${vp.name}.png`,
+        path: `../quality/evidence/product-experience-v3/screenshots/responsive/${vp.name}.png`,
         fullPage: true,
       });
     }
