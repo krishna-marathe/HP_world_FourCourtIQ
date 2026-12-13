@@ -10,9 +10,9 @@
   },
   "current_phase": "08",
   "last_approved_phase": "00",
-  "last_completed_report": "quality/reports/phase-07.md",
-  "next_available_phase": "08",
-  "status": "AUTHORIZED",
+  "last_completed_report": "quality/reports/phase-08.md",
+  "next_available_phase": null,
+  "status": "READY_FOR_REVIEW",
   "phases": [
     {
       "id": "00",
@@ -196,13 +196,28 @@
       "id": "08",
       "phase_code": "PH-08",
       "title": "Final Verification and Release",
-      "status": "AUTHORIZED",
+      "status": "READY_FOR_REVIEW",
       "human_acceptance": "PENDING",
-      "completed_tasks": [],
+      "completed_tasks": [
+        "PH08-T001", "PH08-T002", "PH08-T003", "PH08-T004",
+        "PH08-T005", "PH08-T006", "PH08-T007", "PH08-T008"
+      ],
       "pending_tasks": [],
-      "gates": {},
-      "report": null,
-      "evidence": []
+      "gates": {
+        "G01": "PASS", "G02": "PASS", "G03": "PASS",
+        "G04": "PASS", "G05": "PASS", "G06": "PASS",
+        "G07": "PASS", "G08": "PENDING_APPROVAL"
+      },
+      "report": "quality/reports/phase-08.md",
+      "evidence": [
+        "quality/evidence/phase-08/01-overview.png",
+        "quality/evidence/phase-08/02-data-studio.png",
+        "quality/evidence/phase-08/03-demand-intelligence.png",
+        "quality/evidence/phase-08/04-simulation-lab.png",
+        "quality/evidence/phase-08/05-scenario-comparison.png",
+        "quality/evidence/phase-08/06-decision-intelligence.png",
+        "quality/evidence/phase-08/07-revenueguard.png"
+      ]
     }
   ],
   "requirement_inventory": {

@@ -4,37 +4,71 @@
 > HPCL Retail Open Innovation — HP Power Lab 3.0, Problem Statement 3.  
 > Offline retail operations decision-support and fictional experimentation platform.
 
-## 1. Project Overview & Scope
-HP ForecourtIQ provides an integrated, transparent analytical workflow:
-**Validated Aggregate Data → Historical Analytics → Demand Forecasting → Generic Fictional Service Simulation → Scenario Comparison → Evidence-Based Advisory Decision → Explanation → Illustrative Business Intelligence (RevenueGuard)**.
+## 1. Prerequisites
+- **Operating System:** Windows 10/11 (`AMD64`) or compatible desktop environment
+- **Python:** `3.11.0` (with `venv` and `pip`)
+- **Node.js & npm:** `Node.js v24.7.0` / `npm 11.6.1`
+- **Browser (for E2E):** Google Chrome (used by Playwright `channel: "chrome"`)
 
-### Scope & Validation Limitations
-- **Offline Advisory Tool:** Operates on synthetic or explicitly approved anonymous aggregate datasets. Does not model physical fuel equipment, station geometry, safety-critical systems, surveillance, or customer PII.
-- **Missing Primary Sources (`sources/`):** The original external research files referenced in earlier starter-pack notes are not present in this workspace. `research_summary.md` is used as the authoritative internal research summary, and missing primary documents are recorded as a validation limitation—no real-world HPCL operational effectiveness is claimed.
+## 2. Installation & Database Initialization
+### Backend
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -e ".[dev]"
+.\.venv\Scripts\python.exe -m alembic upgrade head
+```
 
-## 2. Specification & Governance Layout (Flat Root)
-- `AGENTS.md` — Binding agent workflow and engineering standards
-- `MASTER_CONTEXT.MD` — Master project identity, objectives, and architecture context
-- `overview.md` — Product overview, users, and scope
-- `research_summary.md` — Research knowledge base and evidence boundaries
-- `product_requirements.md` — Product requirements (`PR-*`, 106 items)
-- `functional_requirements.md` — Functional requirements (`FR-*`, 121 items)
-- `non_functional_requirements.md` — Non-functional requirements (`NFR-*`, 186 items)
-- `technical_implementation.md` — Modular monolith architecture and module layout
-- `database_schema.md` — SQLite schema, tables, constraints, and indexes
-- `api_contracts.md` — `/api/v1` endpoints, envelopes, error codes, and idempotency
-- `data_specification.md` — Canonical `aggregate-service-v1` CSV schema, SHA-256 fingerprinting, validation rules
-- `analytics_engine.md` — Forecasting, SimPy simulation, comparison, uncertainty, and decision methodologies
-- `ui_ux.md` — Dark navy/blue design system, 10 routes, 20 shared components, accessibility, responsiveness
-- `implementation_plan.md` — 9-phase roadmap (`PH-00` through `PH-08`)
-- `testing_strategy.md`, `test_cases.md`, `requirements_traceability.md` — QA strategy, 348 test cases, traceability matrix
-- `phase_gate_protocol.md`, `phase_report_template.md`, `progress.json` — Phase gates (`G01`–`G08`) and state persistence
+### Frontend
+```powershell
+cd frontend
+npm install
+```
 
-## 3. Planned Application Directory Structure
-- `backend/` — Python 3.11 + FastAPI + SQLAlchemy 2.x + Alembic + SQLite + NumPy/Pandas/SimPy + Pytest/Ruff/Mypy
-- `frontend/` — React + TypeScript + Vite + Tailwind CSS + shadcn/ui + Recharts + Vitest/Playwright/ESLint
-- `data/` — `synthetic/`, `imports/`, `storage/` (`forecourtiq.db`), `exports/`
-- `docs/decisions/` — Architecture Decision Records (`ADR-*`)
-- `quality/` — `reports/` (`phase-00.md`..`phase-08.md`), `evidence/`, `defects/`, `discrepancy_register.md`
+## 3. Running Locally
+### Start Backend API (`http://127.0.0.1:8000`)
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+API docs are available at `http://127.0.0.1:8000/docs`.
 
-*(Startup, installation, and verification commands will be added to this README after Phase 01–08 implementation and verification.)*
+### Start Frontend (`http://localhost:5173`)
+```powershell
+cd frontend
+npm run dev
+```
+
+### Production Frontend Build
+```powershell
+cd frontend
+npm run build
+```
+
+## 4. Verification & Testing
+### Backend (`backend/`)
+```powershell
+.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m mypy app
+```
+
+### Frontend (`frontend/`)
+```powershell
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run test:e2e
+```
+
+## 5. Implemented Modules
+- **Core (P0):** Overview (`/`), Data Studio (`/data-studio`), Demand Intelligence (`/demand-intelligence`), Simulation Lab (`/simulation-lab`), Scenario Comparison (`/scenario-comparison`), Decision Intelligence (`/decision-intelligence`).
+- **Extensions (P1/P2):** RevenueGuard (`/revenueguard`), NetworkFlow Lite (`/networkflow`), Experiment History (`/experiments`), Result Export (`/api/v1/experiment-runs/{id}/export`), Sensitivity Evaluation (`/api/v1/experiment-runs/{id}/sensitivity`), Settings (`/settings`).
+
+## 6. Data Handling & Product Limitations
+- **Offline Advisory Tool:** Operates strictly on synthetic or explicitly approved anonymous aggregate datasets (`aggregate-service-v1`). Does not model physical fuel equipment, station layouts, safety systems, or customer PII.
+- **Missing Primary Sources (`sources/`):** Original external research files were not present in the starter workspace; `research_summary.md` is used as the internal research summary.
+- **Forecast Uncertainty:** Forecast uncertainty bounds (`lower_bound`, `upper_bound`) remain `null` and are disclosed as unavailable rather than fabricated.
+- **Illustrative Financials:** RevenueGuard calculations require explicit user-supplied economic assumptions and represent illustrative estimates only—not verified HPCL financial outcomes.

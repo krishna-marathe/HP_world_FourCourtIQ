@@ -121,7 +121,7 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) 
                       className={({ isActive }) =>
                         `flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
                           isActive
-                            ? "bg-primary/15 text-primary"
+                            ? "border border-primary/40 bg-primary/25 text-text-primary"
                             : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                         }`
                       }
