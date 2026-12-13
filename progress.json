@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "current_phase": "00",
+  "status": "not_started",
+  "phases": [
+    {
+      "id": "00",
+      "title": "Workspace and requirements audit",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "01",
+      "title": "Foundation",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "02",
+      "title": "Data Studio",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "03",
+      "title": "Abstract simulation and metrics",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "04",
+      "title": "Forecasting",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "05",
+      "title": "Experiment and decision engine",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "06",
+      "title": "End-to-end UI integration",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "07",
+      "title": "RevenueGuard and optional extensions",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "08",
+      "title": "Release verification and handover",
+      "status": "not_started",
+      "report": null,
+      "approval": null
+    }
+  ]
+}

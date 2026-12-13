@@ -1,0 +1,31 @@
+﻿
+FullName                                                                               Length LastWriteTime      
+--------                                                                               ------ -------------      
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\quality                               13-12-2026 14:41:46
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\AGENTS.md                      15197  13-12-2026 13:34:33
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\analytics_engine.md            52664  13-12-2026 14:18:06
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\api_contracts.md               61501  13-12-2026 14:09:29
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\database_schema.md             52401  13-12-2026 14:03:16
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\data_specification.md          54507  13-12-2026 14:15:01
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\functional_requirements.md     65408  13-12-2026 13:51:29
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\implementation_plan.md         66820  13-12-2026 14:24:32
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\MASTER_CONTEXT.MD              31168  13-12-2026 13:37:38
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\non_functional_requirements.md 61756  13-12-2026 13:56:45
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\overview.md                    32759  13-12-2026 13:39:46
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\phase_gate_protocol.md         61313  13-12-2026 14:35:33
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\phase_report_template.md       69836  13-12-2026 14:39:25
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\product_requirements.md        56701  13-12-2026 13:47:41
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\progress.json                  1449   13-12-2026 13:23:47
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\README (1).md                  1451   13-12-2026 13:23:37
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\requirements_traceability.md   64390  13-12-2026 14:33:34
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\research_summary.md            40330  13-12-2026 13:43:15
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\technical_implementation.md    51196  13-12-2026 14:00:27
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\testing_strategy.md            65698  13-12-2026 14:27:35
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\test_cases.md                  68364  13-12-2026 14:30:52
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\ui_ux.md                       55502  13-12-2026 14:21:06
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\quality\evidence                      13-12-2026 14:41:46
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\quality\reports                       13-12-2026 14:41:46
+C:\Users\marat\Downloads\3 rd Year\HP_world_FourCourtIQ\quality\evidence\phase-00             13-12-2026 14:41:46
+
+
+

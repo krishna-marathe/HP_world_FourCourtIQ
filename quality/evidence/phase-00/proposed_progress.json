@@ -1,0 +1,200 @@
+{
+  "schema_version": 2,
+  "project_name": "HP ForecourtIQ",
+  "project_version": "0.1.0-alpha",
+  "documentation_baseline": "v2.0",
+  "current_authorized_phase": "00",
+  "last_approved_phase": null,
+  "last_completed_report": "quality/reports/phase-00.md",
+  "next_available_phase": "01",
+  "status": "READY_FOR_REVIEW",
+  "phases": [
+    {
+      "id": "00",
+      "phase_code": "PH-00",
+      "title": "Workspace and Requirements Audit",
+      "status": "READY_FOR_REVIEW",
+      "completed_tasks": [
+        "PH00-T001", "PH00-T002", "PH00-T003", "PH00-T004",
+        "PH00-T005", "PH00-T006", "PH00-T007", "PH00-T008",
+        "PH00-T009", "PH00-T010", "PH00-T011", "PH00-T012",
+        "PH00-T013", "PH00-T014"
+      ],
+      "pending_tasks": [],
+      "gates": {
+        "G01": "PASS",
+        "G02": "NOT_APPLICABLE",
+        "G03": "NOT_APPLICABLE",
+        "G04": "PASS",
+        "G05": "NOT_APPLICABLE",
+        "G06": "NOT_APPLICABLE",
+        "G07": "PASS",
+        "G08": "PENDING_APPROVAL"
+      },
+      "report": "quality/reports/phase-00.md",
+      "evidence": [
+        "quality/evidence/phase-00/workspace-inventory.txt",
+        "quality/evidence/phase-00/environment-check.txt",
+        "quality/evidence/phase-00/proposed_progress.json"
+      ],
+      "approval": null
+    },
+    {
+      "id": "01",
+      "phase_code": "PH-01",
+      "title": "Project Foundation",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [
+        "PH01-T001", "PH01-T002", "PH01-T003", "PH01-T004",
+        "PH01-T005", "PH01-T006", "PH01-T007", "PH01-T008",
+        "PH01-T009", "PH01-T010", "PH01-T011", "PH01-T012",
+        "PH01-T013", "PH01-T014", "PH01-T015", "PH01-T016"
+      ],
+      "gates": {
+        "G01": "NOT_EVALUATED", "G02": "NOT_EVALUATED", "G03": "NOT_EVALUATED",
+        "G04": "NOT_EVALUATED", "G05": "NOT_EVALUATED", "G06": "NOT_EVALUATED",
+        "G07": "NOT_EVALUATED", "G08": "NOT_EVALUATED"
+      },
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "02",
+      "phase_code": "PH-02",
+      "title": "Data Studio",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "03",
+      "phase_code": "PH-03",
+      "title": "Core Simulation Engine",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "04",
+      "phase_code": "PH-04",
+      "title": "Demand Intelligence",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "05",
+      "phase_code": "PH-05",
+      "title": "Experiment and Decision Intelligence",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "06",
+      "phase_code": "PH-06",
+      "title": "Frontend Integration",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "07",
+      "phase_code": "PH-07",
+      "title": "Business Intelligence",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
+      "report": null,
+      "approval": null
+    },
+    {
+      "id": "08",
+      "phase_code": "PH-08",
+      "title": "Final Verification and Release",
+      "status": "NOT_STARTED",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
+      "report": null,
+      "approval": null
+    }
+  ],
+  "requirement_inventory": {
+    "product_requirements_total": 106,
+    "functional_requirements_total": 121,
+    "non_functional_requirements_total": 186,
+    "test_cases_total": 348,
+    "verified_count": 0
+  },
+  "active_blockers": [
+    {
+      "id": "BLK-001",
+      "severity": "MEDIUM",
+      "target_phase": "01",
+      "description": "Git repository not initialized (.git missing) and README (1).md misnamed/outdated."
+    },
+    {
+      "id": "BLK-002",
+      "severity": "HIGH",
+      "target_phase": "01",
+      "description": "Cross-specification schema and contract discrepancies (progress.json schema, idempotency table, error code alignment) require owner approval before Phase 01."
+    },
+    {
+      "id": "BLK-003",
+      "severity": "HIGH",
+      "target_phase": "02",
+      "description": "Missing frequency column in database_schema.md (dataset_versions) and API-DAT-003/005/006; undefined duplicate-content response format."
+    },
+    {
+      "id": "BLK-004",
+      "severity": "HIGH",
+      "target_phase": "03",
+      "description": "Generic fictional SimPy model contract, arrival/service/queue mechanics, and THROUGHPUT/RESOURCE_UTILIZATION/QUEUE_SUMMARY formulas not yet approved."
+    },
+    {
+      "id": "BLK-005",
+      "severity": "MEDIUM",
+      "target_phase": "04",
+      "description": "Forecast evaluation partition rule (FIX-FCT-002 vs analytics_engine.md) and forecast uncertainty interval policy require reconciliation."
+    },
+    {
+      "id": "BLK-006",
+      "severity": "HIGH",
+      "target_phase": "05",
+      "description": "Decision engine objective registry, eligibility rules, and Student's t critical value dependency/table require approval."
+    }
+  ],
+  "architecture_decisions_pending": [
+    "ADR-001: Confirm Python 3.11 + FastAPI + SQLAlchemy 2.x + Alembic + SQLite and React 18/19 + Vite + TypeScript + Tailwind + shadcn/ui + Recharts dependency matrix",
+    "ADR-002: Approve progress.json v2 schema and README.md consolidation",
+    "ADR-003: Add frequency column to dataset_versions, idempotency_keys table, and align DB/API field names and error codes",
+    "ADR-004: Approve generic fictional SimPy model contract (Phase 03)",
+    "ADR-005: Approve decision objectives, constraints, uncertainty method, and currency rounding mode (Phase 05/07)"
+  ],
+  "deferred_extensions": [
+    "MOD-07: RevenueGuard (P1 - Phase 07)",
+    "MOD-09: Experiment History UI (P1 - Phase 07)",
+    "Result Export & Sensitivity Evaluation (P1 - Phase 07)",
+    "MOD-08: NetworkFlow (P2 - Phase 07/Optional)",
+    "MOD-10: Application Settings (P2 - Phase 07/Optional)"
+  ],
+  "approval_history": []
+}
