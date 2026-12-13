@@ -8,10 +8,10 @@
     "execution_mode": "SEQUENTIAL",
     "note": "Advance implementation authorization granted by Project Owner; final product acceptance remains PENDING explicit human approval."
   },
-  "current_phase": "06",
+  "current_phase": "07",
   "last_approved_phase": "00",
-  "last_completed_report": "quality/reports/phase-05.md",
-  "next_available_phase": "06",
+  "last_completed_report": "quality/reports/phase-06.md",
+  "next_available_phase": "07",
   "status": "AUTHORIZED",
   "phases": [
     {
@@ -155,19 +155,29 @@
       "id": "06",
       "phase_code": "PH-06",
       "title": "Frontend Integration",
-      "status": "AUTHORIZED",
+      "status": "READY_FOR_REVIEW",
       "human_acceptance": "PENDING",
-      "completed_tasks": [],
+      "completed_tasks": [
+        "PH06-T001", "PH06-T002", "PH06-T003", "PH06-T004",
+        "PH06-T005", "PH06-T006", "PH06-T007", "PH06-T008",
+        "PH06-T009", "PH06-T010", "PH06-T011", "PH06-T012",
+        "PH06-T013", "PH06-T014", "PH06-T015", "PH06-T016",
+        "PH06-T017", "PH06-T018", "PH06-T019"
+      ],
       "pending_tasks": [],
-      "gates": {},
-      "report": null,
+      "gates": {
+        "G01": "PASS", "G02": "PASS", "G03": "PASS",
+        "G04": "PASS", "G05": "PASS", "G06": "PASS",
+        "G07": "PASS", "G08": "PENDING_APPROVAL"
+      },
+      "report": "quality/reports/phase-06.md",
       "evidence": []
     },
     {
       "id": "07",
       "phase_code": "PH-07",
       "title": "Business Intelligence",
-      "status": "NOT_STARTED",
+      "status": "AUTHORIZED",
       "human_acceptance": "PENDING",
       "completed_tasks": [],
       "pending_tasks": [],

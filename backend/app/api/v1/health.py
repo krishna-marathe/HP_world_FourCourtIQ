@@ -10,6 +10,9 @@ from app.core.constants import (
 from app.db.initialization import check_database_health
 from app.db.session import get_db
 from app.models.dataset import Dataset, DatasetVersion
+from app.models.decision import Recommendation
+from app.models.experiment import Experiment
+from app.models.forecast import Forecast
 from app.schemas.common import SuccessEnvelope
 from app.schemas.platform import ApplicationInfoData, HealthData, WorkspaceSummaryData
 from fastapi import APIRouter, Depends, Query, Request, status
@@ -81,6 +84,16 @@ def get_workspace_summary(
 ) -> SuccessEnvelope[object]:
     """Return live workspace summary from persisted tables."""
     dataset_count = int(db.execute(select(func.count()).select_from(Dataset)).scalar_one())
+    rec_count = int(db.execute(select(func.count()).select_from(Recommendation)).scalar_one())
+    recent_fc = (
+        db.execute(select(Forecast).order_by(Forecast.created_at.desc()).limit(5)).scalars().all()
+    )
+    recent_exp = (
+        db.execute(select(Experiment).order_by(Experiment.created_at.desc()).limit(5))
+        .scalars()
+        .all()
+    )
+
     selected_dataset = None
     if dataset_version_id:
         ver = db.get(DatasetVersion, dataset_version_id)
@@ -95,8 +108,26 @@ def get_workspace_summary(
     summary = WorkspaceSummaryData(
         dataset_count=dataset_count,
         selected_dataset=selected_dataset,
-        recent_forecasts=[],
-        recent_experiments=[],
-        available_recommendations=0,
+        recent_forecasts=[
+            {
+                "id": f.id,
+                "name": f.name,
+                "selected_method": f.method_code,
+                "status": f.status,
+                "created_at": f.created_at,
+            }
+            for f in recent_fc
+        ],
+        recent_experiments=[
+            {
+                "id": e.id,
+                "name": e.name,
+                "status": e.status,
+                "source_type": e.source_type,
+                "created_at": e.created_at,
+            }
+            for e in recent_exp
+        ],
+        available_recommendations=rec_count,
     )
     return ok(request, summary)
