@@ -9,11 +9,16 @@
   body {
     background-color: var(--color-background);
     color: var(--color-text-primary);
-    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 

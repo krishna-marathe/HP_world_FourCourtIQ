@@ -1,5 +1,6 @@
 import { ReactNode, useState } from "react";
 
+import { ErrorBoundary } from "../feedback/ErrorBoundary";
 import { Sidebar } from "./Sidebar";
 import { TopHeader } from "./TopHeader";
 
@@ -15,7 +16,7 @@ export function AppShell({ children }: AppShellProps) {
     <div className="flex min-h-screen bg-background text-text-primary">
       {mobileOpen ? (
         <div
-          className="fixed inset-0 z-20 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-20 bg-black/50 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -33,7 +34,9 @@ export function AppShell({ children }: AppShellProps) {
           onToggleCollapse={() => setCollapsed((prev) => !prev)}
           onOpenMobile={() => setMobileOpen(true)}
         />
-        <main className="flex-1 p-6 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-8">
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </main>
       </div>
     </div>
   );

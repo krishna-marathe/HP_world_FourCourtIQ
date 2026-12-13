@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   CartesianGrid,
   Legend,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -21,12 +24,25 @@ import {
 import { ApiClientError } from "../api/errors";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
-import { LoadingState } from "../components/feedback/LoadingState";
 import { StatusIndicator } from "../components/feedback/StatusIndicator";
 import { PageHeader } from "../components/layout/PageHeader";
+import { Accordion } from "../components/ui/Accordion";
+import { ChartContainer } from "../components/ui/ChartContainer";
+import { CopyableId } from "../components/ui/CopyableId";
+import { SkeletonBlock } from "../components/ui/SkeletonBlock";
+import { useToast } from "../context/ToastContext";
+import { useWorkspace } from "../context/WorkspaceContext";
+import {
+  formatDateTime,
+  formatFrequencyLabel,
+  formatMethodLabel,
+  formatStatusLabel,
+} from "../utils/formatters";
 
 export function DemandIntelligencePage() {
   const queryClient = useQueryClient();
+  const { notify } = useToast();
+  const { selectedDatasetVersionId } = useWorkspace();
   const [selectedForecastId, setSelectedForecastId] = useState<string | null>(null);
   const [datasetVersionId, setDatasetVersionId] = useState<string>("");
   const [name, setName] = useState("7-Period Demand Forecast");
@@ -52,7 +68,10 @@ export function DemandIntelligencePage() {
     null;
 
   const activeVersionId =
-    datasetVersionId || datasetsQuery.data?.items[0]?.latest_version_id || "";
+    datasetVersionId ||
+    selectedDatasetVersionId ||
+    datasetsQuery.data?.items[0]?.latest_version_id ||
+    "";
 
   const pointsQuery = useQuery({
     queryKey: ["forecast-points", activeForecast?.id],
@@ -76,6 +95,7 @@ export function DemandIntelligencePage() {
     mutationFn: createForecast,
     onSuccess: (res) => {
       setSelectedForecastId(res.id);
+      notify(`Forecast completed using ${formatMethodLabel(res.selected_method)}.`, "success");
       void queryClient.invalidateQueries({ queryKey: ["forecasts"] });
       void queryClient.invalidateQueries({ queryKey: ["workspace-summary"] });
     },
@@ -93,12 +113,15 @@ export function DemandIntelligencePage() {
     });
   }
 
+  const histItems = historyQuery.data?.items ?? [];
+  const boundaryLabel = histItems.length > 0 ? `P${histItems[histItems.length - 1].period_index}` : undefined;
+
   const chartData = [
-    ...(historyQuery.data?.items.map((r) => ({
+    ...histItems.map((r) => ({
       label: `P${r.period_index}`,
       historical: r.demand_count,
       forecast: null as number | null,
-    })) ?? []),
+    })),
     ...(pointsQuery.data?.map((p) => ({
       label: `P${p.period_index}`,
       historical: null as number | null,
@@ -113,26 +136,35 @@ export function DemandIntelligencePage() {
       <PageHeader
         title="Demand Intelligence"
         description="Chronological rolling-origin evaluation and evidence-based demand forecasting."
+        actions={
+          <Link
+            to="/simulation-lab"
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-surface-elevated px-4 text-sm font-medium text-text-primary hover:bg-surface-hover"
+          >
+            <span>Proceed to Simulation Lab</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        }
       />
 
       {err ? <ErrorState title="Forecast failed" message={err.message} code={err.code} /> : null}
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-xl border border-border bg-surface p-5"
+        className="space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
       >
-        <h2 className="text-base font-semibold text-text-primary">Generate Forecast</h2>
+        <h2 className="text-sm font-semibold text-text-primary">Configure Demand Forecast</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-xs text-text-secondary lg:col-span-2">
-            Dataset Version
+            Dataset Version (min. 14 observations)
             <select
               value={activeVersionId}
               onChange={(e) => setDatasetVersionId(e.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+              className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
             >
               {datasetsQuery.data?.items.map((ds) => (
                 <option key={ds.id} value={ds.latest_version_id ?? ""}>
-                  {ds.name} ({ds.record_count ?? 0} {ds.frequency})
+                  {ds.name} ({ds.record_count ?? 0} {formatFrequencyLabel(ds.frequency)})
                 </option>
               ))}
             </select>
@@ -144,21 +176,21 @@ export function DemandIntelligencePage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+              className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
             />
           </label>
           <label className="text-xs text-text-secondary">
-            Method
+            Forecasting Method
             <select
               value={methodCode}
               onChange={(e) =>
                 setMethodCode(e.target.value as "AUTO" | "NAIVE_LAST_VALUE" | "ROLLING_MEAN")
               }
-              className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+              className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
             >
-              <option value="AUTO">AUTO (Best MAE)</option>
-              <option value="NAIVE_LAST_VALUE">NAIVE_LAST_VALUE</option>
-              <option value="ROLLING_MEAN">ROLLING_MEAN</option>
+              <option value="AUTO">Automatic selection (Lowest MAE)</option>
+              <option value="NAIVE_LAST_VALUE">Last-value baseline</option>
+              <option value="ROLLING_MEAN">Rolling average</option>
             </select>
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -170,7 +202,7 @@ export function DemandIntelligencePage() {
                 max={30}
                 value={periods}
                 onChange={(e) => setPeriods(Number(e.target.value))}
-                className="mt-1 h-10 w-full rounded-md border border-border bg-background px-2 text-sm text-text-primary"
+                className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-2 text-sm text-text-primary"
               />
             </label>
             <label className="text-xs text-text-secondary">
@@ -181,7 +213,7 @@ export function DemandIntelligencePage() {
                 max={30}
                 value={windowSize}
                 onChange={(e) => setWindowSize(Number(e.target.value))}
-                className="mt-1 h-10 w-full rounded-md border border-border bg-background px-2 text-sm text-text-primary"
+                className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-2 text-sm text-text-primary"
               />
             </label>
           </div>
@@ -196,7 +228,7 @@ export function DemandIntelligencePage() {
       </form>
 
       {forecastsQuery.isLoading ? (
-        <LoadingState message="Loading forecasts..." />
+        <SkeletonBlock className="h-72 w-full" />
       ) : !activeForecast ? (
         <EmptyState
           title="No forecasts generated yet"
@@ -204,41 +236,68 @@ export function DemandIntelligencePage() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="rounded-xl border border-border bg-surface p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-semibold text-text-primary">{activeForecast.name}</h3>
-                <p className="text-xs text-text-secondary">
-                  Selected method: <span className="font-mono">{activeForecast.selected_method}</span>
-                </p>
-              </div>
-              <StatusIndicator label={activeForecast.status} tone="success" />
+          {forecastsQuery.data && forecastsQuery.data.items.length > 1 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-text-muted">Saved Forecasts:</span>
+              {forecastsQuery.data.items.slice(0, 6).map((fc) => (
+                <button
+                  key={fc.id}
+                  type="button"
+                  onClick={() => setSelectedForecastId(fc.id)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs ${
+                    fc.id === activeForecast.id
+                      ? "border-primary bg-nav-selected-bg text-nav-selected-text font-medium"
+                      : "border-border bg-surface text-text-secondary hover:bg-surface-hover"
+                  }`}
+                >
+                  {fc.name} · {formatDateTime(fc.created_at)}
+                </button>
+              ))}
             </div>
+          ) : null}
 
-            <p className="mb-3 text-xs text-warning">
-              Note: Forecast uncertainty intervals are unavailable in this release and are not
-              fabricated.
-            </p>
-
+          <ChartContainer
+            title={`${activeForecast.name} â€” ${formatMethodLabel(activeForecast.selected_method)}`}
+            description={`Created ${formatDateTime(activeForecast.created_at)} · Horizon: ${activeForecast.forecast_period_count} periods`}
+            unit="entities"
+            limitation="Forecast uncertainty bounds are unavailable in this release and are intentionally not fabricated."
+            actions={
+              <div className="flex items-center gap-2">
+                <CopyableId id={activeForecast.id} label="ID" />
+                <StatusIndicator
+                  label={formatStatusLabel(activeForecast.status)}
+                  tone="success"
+                />
+              </div>
+            }
+          >
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <CartesianGrid stroke="#2A3850" strokeDasharray="3 3" />
-                  <XAxis dataKey="label" stroke="#94A3B8" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#94A3B8" tick={{ fontSize: 11 }} />
+                  <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+                  <XAxis dataKey="label" stroke="var(--chart-axis)" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="var(--chart-axis)" tick={{ fontSize: 11 }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#111C30",
-                      borderColor: "#2A3850",
-                      color: "#F1F5F9",
+                      backgroundColor: "var(--chart-tooltip-bg)",
+                      borderColor: "var(--chart-tooltip-border)",
+                      color: "var(--color-text-primary)",
                     }}
                   />
                   <Legend />
+                  {boundaryLabel ? (
+                    <ReferenceLine
+                      x={boundaryLabel}
+                      stroke="var(--color-warning)"
+                      strokeDasharray="4 4"
+                      label={{ value: "Forecast start", position: "top", fill: "var(--color-warning)", fontSize: 10 }}
+                    />
+                  ) : null}
                   <Line
                     type="monotone"
                     dataKey="historical"
                     name="Historical Demand"
-                    stroke="#60A5FA"
+                    stroke="var(--chart-historical)"
                     strokeWidth={2}
                     dot={false}
                     connectNulls={false}
@@ -247,19 +306,19 @@ export function DemandIntelligencePage() {
                     type="monotone"
                     dataKey="forecast"
                     name="Forecast Estimate"
-                    stroke="#22D3EE"
-                    strokeWidth={2}
-                    strokeDasharray="5 5"
+                    stroke="var(--chart-forecast)"
+                    strokeWidth={2.5}
+                    strokeDasharray="6 4"
                     dot={{ r: 3 }}
                     connectNulls={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </ChartContainer>
 
           {evalQuery.data ? (
-            <div className="rounded-xl border border-border bg-surface p-5">
+            <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
               <h3 className="mb-3 text-sm font-semibold text-text-primary">
                 Chronological Rolling-Origin Evaluation (Final 5 Periods)
               </h3>
@@ -268,24 +327,26 @@ export function DemandIntelligencePage() {
                   <thead className="border-b border-border uppercase text-text-muted">
                     <tr>
                       <th className="py-2 pr-4">Method</th>
-                      <th className="py-2 pr-4">Evaluated</th>
-                      <th className="py-2 pr-4">MAE</th>
-                      <th className="py-2 pr-4">RMSE</th>
-                      <th className="py-2">Selected</th>
+                      <th className="py-2 pr-4">Evaluated Periods</th>
+                      <th className="py-2 pr-4">Mean Absolute Error (MAE)</th>
+                      <th className="py-2 pr-4">Root Mean Squared Error (RMSE)</th>
+                      <th className="py-2">Selection</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60 tabular-nums">
                     {evalQuery.data.map((ev) => (
                       <tr key={ev.method_code}>
-                        <td className="py-2 pr-4 font-mono">{ev.method_code}</td>
-                        <td className="py-2 pr-4">{ev.evaluation_count}</td>
-                        <td className="py-2 pr-4">{ev.mae.toFixed(4)}</td>
-                        <td className="py-2 pr-4">{ev.rmse.toFixed(4)}</td>
-                        <td className="py-2">
+                        <td className="py-2.5 pr-4 font-medium text-text-primary">
+                          {formatMethodLabel(ev.method_code)}
+                        </td>
+                        <td className="py-2.5 pr-4 text-text-secondary">{ev.evaluation_count}</td>
+                        <td className="py-2.5 pr-4">{ev.mae.toFixed(4)}</td>
+                        <td className="py-2.5 pr-4">{ev.rmse.toFixed(4)}</td>
+                        <td className="py-2.5">
                           {ev.is_selected ? (
                             <StatusIndicator label="Selected" tone="success" />
                           ) : (
-                            <span className="text-text-muted">Baseline/Candidate</span>
+                            <span className="text-text-muted">Evaluated</span>
                           )}
                         </td>
                       </tr>
@@ -293,8 +354,23 @@ export function DemandIntelligencePage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </section>
           ) : null}
+
+          <Accordion
+            title="Forecasting Methodology & Leakage Prevention"
+            subtitle="Technical details on rolling-origin evaluation and tie-breaking"
+          >
+            <p className="text-xs leading-relaxed text-text-secondary">
+              Both <span className="font-mono">NAIVE_LAST_VALUE</span> (Last-value baseline) and{" "}
+              <span className="font-mono">ROLLING_MEAN</span> (Rolling average) are evaluated on the
+              identical final 5 chronological observations using strict prefix slices{" "}
+              <span className="font-mono">series[:t]</span> so future observations never leak into
+              earlier predictions. When evaluation MAEs are equal within{" "}
+              <span className="font-mono">1e-6</span> relative / <span className="font-mono">1e-8</span>{" "}
+              absolute tolerance, the simpler Last-value baseline is retained.
+            </p>
+          </Accordion>
         </div>
       )}
     </div>

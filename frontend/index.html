@@ -1,11 +1,26 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HP ForecourtIQ — Intelligent Retail Operations Digital Twin</title>
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem("hp_forecourtiq_theme") || "dark";
+          var isDark =
+            pref === "dark" ||
+            (pref === "system" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var root = document.documentElement;
+          root.classList.toggle("dark", isDark);
+          root.setAttribute("data-theme", isDark ? "dark" : "light");
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#0B1120] text-[#F1F5F9] antialiased">
+  <body class="bg-background text-text-primary antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

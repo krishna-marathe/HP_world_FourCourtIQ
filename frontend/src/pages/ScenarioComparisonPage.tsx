@@ -1,10 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
+  Cell,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -13,13 +16,34 @@ import {
 
 import { fetchRunAssumptions, fetchRunComparison } from "../api/contracts/decisions";
 import { fetchExperiments } from "../api/contracts/experiments";
+import { DataSourceBadge } from "../components/feedback/DataSourceBadge";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
-import { LoadingState } from "../components/feedback/LoadingState";
 import { PageHeader } from "../components/layout/PageHeader";
+import { ChartContainer } from "../components/ui/ChartContainer";
+import { CopyableId } from "../components/ui/CopyableId";
+import { SkeletonBlock } from "../components/ui/SkeletonBlock";
+import { Tabs } from "../components/ui/Tabs";
+import { useWorkspace } from "../context/WorkspaceContext";
+import {
+  formatDateTime,
+  formatMetricLabel,
+  formatShortId,
+  formatStatusLabel,
+  formatUnitLabel,
+} from "../utils/formatters";
+
+const METRIC_TABS = [
+  { id: "WAIT_P90", label: "90th Pct Wait" },
+  { id: "WAIT_MEDIAN", label: "Median Wait" },
+  { id: "THROUGHPUT", label: "Throughput" },
+  { id: "RESOURCE_UTILIZATION", label: "Utilization" },
+  { id: "QUEUE_SUMMARY", label: "Queue Length" },
+];
 
 export function ScenarioComparisonPage() {
-  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const { selectedRunId, setSelectedRunId } = useWorkspace();
+  const [selectedMetric, setSelectedMetric] = useState("WAIT_P90");
 
   const experimentsQuery = useQuery({
     queryKey: ["experiments"],
@@ -42,25 +66,50 @@ export function ScenarioComparisonPage() {
     enabled: Boolean(activeRunId),
   });
 
-  const waitChartData =
-    cmpQuery.data?.alternatives.map((alt) => {
-      const waitP90 = alt.metrics.find((m) => m.metric_code === "WAIT_P90");
-      return {
-        scenario: alt.scenario_name,
-        baseline: waitP90?.baseline_value ?? 0,
-        alternative: waitP90?.alternative_value ?? 0,
-      };
-    }) ?? [];
+  // Single non-repetitive series: Baseline once, then each Alternative
+  const activeMetricSample = cmpQuery.data?.alternatives[0]?.metrics.find(
+    (m) => m.metric_code === selectedMetric
+  );
+  const baselineVal = activeMetricSample?.baseline_value ?? null;
+
+  const chartData = cmpQuery.data
+    ? [
+        {
+          scenario: cmpQuery.data.baseline_scenario_name,
+          value: baselineVal ?? 0,
+          fill: "var(--chart-baseline)",
+        },
+        ...cmpQuery.data.alternatives.map((alt, idx) => {
+          const m = alt.metrics.find((item) => item.metric_code === selectedMetric);
+          return {
+            scenario: alt.scenario_name,
+            value: m?.alternative_value ?? 0,
+            fill: idx === 0 ? "var(--chart-alt-a)" : "var(--chart-alt-b)",
+          };
+        }),
+      ]
+    : [];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Scenario Comparison"
-        description="Compare compatible alternative scenario metrics against the baseline with absolute and relative differences."
+        description="Compare compatible alternative scenarios against the baseline with absolute and relative differences."
+        actions={
+          activeRunId ? (
+            <Link
+              to="/decision-intelligence"
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover"
+            >
+              <span>Evaluate Advisory Decision</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          ) : null
+        }
       />
 
       {experimentsQuery.isLoading ? (
-        <LoadingState message="Loading completed experiment runs..." />
+        <SkeletonBlock className="h-40 w-full" />
       ) : !activeRunId ? (
         <EmptyState
           title="No completed experiment runs available"
@@ -68,25 +117,37 @@ export function ScenarioComparisonPage() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="rounded-xl border border-border bg-surface p-5">
-            <label className="block text-xs text-text-secondary">
-              Select Experiment Run
+          <section className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-sm sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex-1">
+              <label
+                htmlFor="cmp-run-select"
+                className="block text-xs font-medium text-text-secondary"
+              >
+                Select Completed Experiment Run
+              </label>
               <select
+                id="cmp-run-select"
                 value={activeRunId}
                 onChange={(e) => setSelectedRunId(e.target.value)}
-                className="mt-1 h-10 w-full max-w-md rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+                className="mt-1.5 h-10 w-full max-w-xl rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
               >
                 {completedRuns.map((e) => (
                   <option key={e.id} value={e.latest_run_id!}>
-                    {e.name}
+                    {e.name} | {formatDateTime(e.created_at)} | #{formatShortId(e.latest_run_id!)}
                   </option>
                 ))}
               </select>
-            </label>
-          </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {assumptionsQuery.data ? (
+                <DataSourceBadge sourceType={assumptionsQuery.data.source_type} />
+              ) : null}
+              <CopyableId id={activeRunId} label="Run" />
+            </div>
+          </section>
 
           {cmpQuery.isLoading ? (
-            <LoadingState message="Computing scenario differences..." />
+            <SkeletonBlock className="h-64 w-full" />
           ) : cmpQuery.isError ? (
             <ErrorState
               title="Comparison unavailable"
@@ -95,36 +156,55 @@ export function ScenarioComparisonPage() {
             />
           ) : cmpQuery.data ? (
             <>
-              <div className="rounded-xl border border-border bg-surface p-5">
-                <h2 className="mb-3 text-sm font-semibold text-text-primary">
-                  90th Percentile Wait Time: Baseline ({cmpQuery.data.baseline_scenario_name}) vs
-                  Alternatives
-                </h2>
+              <ChartContainer
+                title={formatMetricLabel(selectedMetric)}
+                description={`Single-reference comparison against baseline (${cmpQuery.data.baseline_scenario_name}).`}
+                unit={activeMetricSample ? formatUnitLabel(activeMetricSample.unit) : undefined}
+                actions={
+                  <Tabs
+                    tabs={METRIC_TABS}
+                    activeTab={selectedMetric}
+                    onChange={setSelectedMetric}
+                  />
+                }
+              >
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={waitChartData}>
-                      <CartesianGrid stroke="#2A3850" strokeDasharray="3 3" />
-                      <XAxis dataKey="scenario" stroke="#94A3B8" tick={{ fontSize: 11 }} />
-                      <YAxis stroke="#94A3B8" tick={{ fontSize: 11 }} />
+                    <BarChart data={chartData}>
+                      <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+                      <XAxis dataKey="scenario" stroke="var(--chart-axis)" tick={{ fontSize: 11 }} />
+                      <YAxis stroke="var(--chart-axis)" tick={{ fontSize: 11 }} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#111C30",
-                          borderColor: "#2A3850",
-                          color: "#F1F5F9",
+                          backgroundColor: "var(--chart-tooltip-bg)",
+                          borderColor: "var(--chart-tooltip-border)",
+                          color: "var(--color-text-primary)",
                         }}
                       />
-                      <Legend />
-                      <Bar dataKey="baseline" name="Baseline" fill="#94A3B8" />
-                      <Bar dataKey="alternative" name="Alternative" fill="#3B82F6" />
+                      {baselineVal !== null ? (
+                        <ReferenceLine
+                          y={baselineVal}
+                          stroke="var(--chart-baseline)"
+                          strokeDasharray="4 4"
+                        />
+                      ) : null}
+                      <Bar dataKey="value" name={formatMetricLabel(selectedMetric)} radius={[4, 4, 0, 0]}>
+                        {chartData.map((entry, idx) => (
+                          <Cell key={idx} fill={entry.fill} />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              </div>
+              </ChartContainer>
 
               {cmpQuery.data.alternatives.map((alt) => (
-                <div key={alt.scenario_id} className="rounded-xl border border-border bg-surface p-5">
+                <section
+                  key={alt.scenario_id}
+                  className="rounded-xl border border-border bg-surface p-5 shadow-sm"
+                >
                   <h3 className="mb-3 text-sm font-semibold text-text-primary">
-                    {alt.scenario_name} vs {cmpQuery.data.baseline_scenario_name}
+                    {alt.scenario_name} vs. {cmpQuery.data.baseline_scenario_name}
                   </h3>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
@@ -133,53 +213,85 @@ export function ScenarioComparisonPage() {
                           <th className="py-2 pr-4">Metric</th>
                           <th className="py-2 pr-4">Baseline</th>
                           <th className="py-2 pr-4">Alternative</th>
-                          <th className="py-2 pr-4">Abs Diff</th>
-                          <th className="py-2 pr-4">Rel Diff (%)</th>
+                          <th className="py-2 pr-4">Abs Difference</th>
+                          <th className="py-2 pr-4">Rel Difference</th>
+                          <th className="py-2 pr-4">Unit</th>
                           <th className="py-2">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/60 tabular-nums">
                         {alt.metrics.map((m) => (
                           <tr key={m.metric_code}>
-                            <td className="py-2 pr-4 font-mono">{m.metric_code}</td>
-                            <td className="py-2 pr-4">
-                              {m.baseline_value !== null ? m.baseline_value.toFixed(4) : "—"}
+                            <td className="py-2.5 pr-4 font-medium text-text-primary">
+                              {formatMetricLabel(m.metric_code)}
                             </td>
-                            <td className="py-2 pr-4">
-                              {m.alternative_value !== null ? m.alternative_value.toFixed(4) : "—"}
+                            <td className="py-2.5 pr-4">
+                              {m.baseline_value !== null ? m.baseline_value.toFixed(4) : "â€”"}
                             </td>
-                            <td className="py-2 pr-4">
+                            <td className="py-2.5 pr-4">
+                              {m.alternative_value !== null ? m.alternative_value.toFixed(4) : "â€”"}
+                            </td>
+                            <td className="py-2.5 pr-4 font-medium">
                               {m.absolute_difference !== null
-                                ? m.absolute_difference.toFixed(4)
-                                : "—"}
+                                ? `${m.absolute_difference >= 0 ? "+" : ""}${m.absolute_difference.toFixed(4)}`
+                                : "â€”"}
                             </td>
-                            <td className="py-2 pr-4">
+                            <td className="py-2.5 pr-4">
                               {m.relative_difference_percent !== null
-                                ? `${m.relative_difference_percent.toFixed(2)}%`
-                                : "UNDEFINED"}
+                                ? `${m.relative_difference_percent >= 0 ? "+" : ""}${m.relative_difference_percent.toFixed(2)}%`
+                                : "Undefined"}
                             </td>
-                            <td className="py-2 font-mono text-text-muted">
-                              {m.availability_status}
+                            <td className="py-2.5 pr-4 text-text-muted">
+                              {formatUnitLabel(m.unit)}
+                            </td>
+                            <td className="py-2.5 text-text-secondary">
+                              {formatStatusLabel(m.availability_status)}
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </section>
               ))}
             </>
           ) : null}
 
           {assumptionsQuery.data ? (
-            <div className="rounded-xl border border-border bg-surface p-5">
-              <h3 className="mb-2 text-sm font-semibold text-text-primary">
-                Reproducibility & Assumptions
+            <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+              <h3 className="mb-3 text-sm font-semibold text-text-primary">
+                Reproducibility & Scenario Parameters
               </h3>
-              <pre className="overflow-x-auto rounded-lg bg-background p-3 text-xs text-text-secondary">
-                {JSON.stringify(assumptionsQuery.data.reproducibility, null, 2)}
-              </pre>
-            </div>
+              <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                  <dt className="text-text-muted">Methodology Version</dt>
+                  <dd className="mt-1 font-mono text-text-primary">
+                    v{assumptionsQuery.data.methodology_version}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                  <dt className="text-text-muted">Random Seed</dt>
+                  <dd className="mt-1 font-mono text-text-primary">
+                    {String(assumptionsQuery.data.reproducibility.seed ?? "â€”")}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                  <dt className="text-text-muted">SimPy Engine</dt>
+                  <dd className="mt-1 font-mono text-text-primary">
+                    v{String(assumptionsQuery.data.reproducibility.simpy_version ?? "â€”")}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                  <dt className="text-text-muted">Configuration Hash</dt>
+                  <dd className="mt-1 font-mono text-text-primary">
+                    {String(assumptionsQuery.data.reproducibility.configuration_hash ?? "â€”").slice(
+                      0,
+                      12
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </section>
           ) : null}
         </div>
       )}

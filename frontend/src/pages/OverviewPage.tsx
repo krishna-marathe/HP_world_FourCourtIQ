@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   BrainCircuit,
@@ -6,18 +6,23 @@ import {
   Database,
   FlaskConical,
   GitCompareArrows,
-  IndianRupee,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { fetchApplicationInfo, fetchWorkspaceSummary } from "../api/contracts/platform";
+import { fetchWorkspaceSummary } from "../api/contracts/platform";
 import { DataSourceBadge } from "../components/feedback/DataSourceBadge";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
-import { LoadingState } from "../components/feedback/LoadingState";
 import { StatusIndicator } from "../components/feedback/StatusIndicator";
 import { PageHeader } from "../components/layout/PageHeader";
+import { CopyableId } from "../components/ui/CopyableId";
 import { MetricCard } from "../components/ui/MetricCard";
+import { SkeletonBlock } from "../components/ui/SkeletonBlock";
+import {
+  formatDateTime,
+  formatMethodLabel,
+  formatStatusLabel,
+} from "../utils/formatters";
 
 export function OverviewPage() {
   const summaryQuery = useQuery({
@@ -25,61 +30,73 @@ export function OverviewPage() {
     queryFn: () => fetchWorkspaceSummary(),
   });
 
-  const infoQuery = useQuery({
-    queryKey: ["application-info"],
-    queryFn: fetchApplicationInfo,
-  });
-
   const summary = summaryQuery.data;
 
-  const pipelineSteps = [
+  const workflowStages = [
     {
       step: "01",
       title: "Data Studio",
-      subtitle: "Validate & fingerprint",
+      detail: "Aggregate validation & SHA-256 provenance",
       to: "/data-studio",
       icon: Database,
-      ready: (summary?.dataset_count ?? 0) > 0,
+      state: (summary?.dataset_count ?? 0) > 0 ? "Completed" : "Not started",
+      tone: (summary?.dataset_count ?? 0) > 0 ? ("success" as const) : ("neutral" as const),
     },
     {
       step: "02",
       title: "Demand Intelligence",
-      subtitle: "Rolling-origin forecast",
+      detail: "Chronological rolling-origin forecast",
       to: "/demand-intelligence",
       icon: ChartNoAxesCombined,
-      ready: (summary?.recent_forecasts.length ?? 0) > 0,
+      state:
+        (summary?.recent_forecasts.length ?? 0) > 0
+          ? "Completed"
+          : (summary?.dataset_count ?? 0) > 0
+            ? "Available"
+            : "Not started",
+      tone:
+        (summary?.recent_forecasts.length ?? 0) > 0
+          ? ("success" as const)
+          : (summary?.dataset_count ?? 0) > 0
+            ? ("info" as const)
+            : ("neutral" as const),
     },
     {
       step: "03",
       title: "Simulation Lab",
-      subtitle: "SimPy queue model",
+      detail: "Fictional SimPy service-queue model",
       to: "/simulation-lab",
       icon: FlaskConical,
-      ready: (summary?.recent_experiments.length ?? 0) > 0,
+      state: (summary?.recent_experiments.length ?? 0) > 0 ? "Completed" : "Available",
+      tone: (summary?.recent_experiments.length ?? 0) > 0 ? ("success" as const) : ("info" as const),
     },
     {
       step: "04",
       title: "Scenario Comparison",
-      subtitle: "Baseline vs alternatives",
+      detail: "Baseline vs. alternative evidence",
       to: "/scenario-comparison",
       icon: GitCompareArrows,
-      ready: (summary?.recent_experiments.length ?? 0) > 0,
+      state: (summary?.recent_experiments.length ?? 0) > 0 ? "Available" : "Not started",
+      tone: (summary?.recent_experiments.length ?? 0) > 0 ? ("info" as const) : ("neutral" as const),
     },
     {
       step: "05",
       title: "Decision Intelligence",
-      subtitle: "Advisory evaluation",
+      detail: "Evidence-based advisory evaluation",
       to: "/decision-intelligence",
       icon: BrainCircuit,
-      ready: (summary?.available_recommendations ?? 0) > 0,
-    },
-    {
-      step: "06",
-      title: "RevenueGuard",
-      subtitle: "Illustrative financials",
-      to: "/revenueguard",
-      icon: IndianRupee,
-      ready: false,
+      state:
+        (summary?.available_recommendations ?? 0) > 0
+          ? "Completed"
+          : (summary?.recent_experiments.length ?? 0) > 0
+            ? "Available"
+            : "Not started",
+      tone:
+        (summary?.available_recommendations ?? 0) > 0
+          ? ("success" as const)
+          : (summary?.recent_experiments.length ?? 0) > 0
+            ? ("info" as const)
+            : ("neutral" as const),
     },
   ];
 
@@ -87,7 +104,7 @@ export function OverviewPage() {
     <div className="space-y-6">
       <PageHeader
         title="Overview"
-        description="End-to-end analytical workspace summary, workflow status, and persisted decision artifacts."
+        description="Analytical workspace summary, workflow progression, and recent persisted records."
         actions={
           <Link
             to="/data-studio"
@@ -100,7 +117,12 @@ export function OverviewPage() {
       />
 
       {summaryQuery.isLoading ? (
-        <LoadingState message="Loading workspace summary from backend..." />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <SkeletonBlock />
+          <SkeletonBlock />
+          <SkeletonBlock />
+          <SkeletonBlock />
+        </div>
       ) : summaryQuery.isError ? (
         <ErrorState
           title="Workspace summary unavailable"
@@ -113,60 +135,59 @@ export function OverviewPage() {
             <MetricCard
               label="Datasets"
               value={summary.dataset_count}
-              subtitle="Persisted aggregate versions"
+              subtitle="Validated aggregate versions"
+              icon={<Database className="h-4 w-4" aria-hidden="true" />}
             />
             <MetricCard
               label="Forecasts"
               value={summary.recent_forecasts.length}
-              subtitle="Recent chronological runs"
+              subtitle="Chronological evaluations"
+              icon={<ChartNoAxesCombined className="h-4 w-4" aria-hidden="true" />}
             />
             <MetricCard
               label="Experiments"
               value={summary.recent_experiments.length}
               subtitle="Fictional SimPy runs"
+              icon={<FlaskConical className="h-4 w-4" aria-hidden="true" />}
             />
             <MetricCard
               label="Recommendations"
               value={summary.available_recommendations}
               subtitle="Advisory evaluations"
+              icon={<BrainCircuit className="h-4 w-4" aria-hidden="true" />}
             />
           </div>
 
-          <section className="rounded-xl border border-border bg-surface p-5">
-            <div className="mb-4 flex items-center justify-between">
+          <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-text-primary">
-                  Analytical Decision Pipeline
+                  Analytical Workflow Progression
                 </h2>
                 <p className="text-xs text-text-secondary">
-                  Navigate sequentially from validated aggregate data to advisory recommendations.
+                  Stage readiness reflects actual persisted records in your local workspace.
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-              {pipelineSteps.map((item) => {
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {workflowStages.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="group flex flex-col justify-between rounded-lg border border-border bg-background p-3.5 transition-colors hover:border-primary/60 hover:bg-surface-elevated"
+                    className="group flex flex-col justify-between rounded-lg border border-border bg-surface-elevated p-3.5 transition-colors hover:border-primary/50 hover:bg-surface-hover"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] text-text-muted">{item.step}</span>
                       <Icon className="h-4 w-4 text-info" aria-hidden="true" />
                     </div>
                     <div className="mt-3">
-                      <p className="text-xs font-semibold text-text-primary group-hover:text-white">
-                        {item.title}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-text-muted">{item.subtitle}</p>
+                      <p className="text-xs font-semibold text-text-primary">{item.title}</p>
+                      <p className="mt-0.5 text-[11px] text-text-secondary">{item.detail}</p>
                     </div>
-                    <div className="mt-2.5">
-                      <StatusIndicator
-                        label={item.ready ? "Active" : "Ready"}
-                        tone={item.ready ? "success" : "neutral"}
-                      />
+                    <div className="mt-3">
+                      <StatusIndicator label={item.state} tone={item.tone} />
                     </div>
                   </Link>
                 );
@@ -174,10 +195,10 @@ export function OverviewPage() {
             </div>
           </section>
 
-          {summary.dataset_count === 0 ? (
+          {summary.dataset_count === 0 && summary.recent_experiments.length === 0 ? (
             <EmptyState
-              title="No datasets imported or generated yet"
-              description="Start in Data Studio to import a validated aggregate-service-v1 CSV or generate a controlled synthetic sequence."
+              title="No analytical records yet"
+              description="Import an aggregate CSV or generate a controlled synthetic dataset in Data Studio to begin."
               action={
                 <Link
                   to="/data-studio"
@@ -189,14 +210,14 @@ export function OverviewPage() {
             />
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-text-primary">Recent Forecasts</h2>
                   <Link
                     to="/demand-intelligence"
                     className="text-xs font-medium text-info hover:underline"
                   >
-                    View all
+                    Open Demand Intelligence
                   </Link>
                 </div>
                 {summary.recent_forecasts.length === 0 ? (
@@ -206,22 +227,32 @@ export function OverviewPage() {
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-border uppercase text-text-muted">
                         <tr>
-                          <th className="py-2 pr-3">Name</th>
+                          <th className="py-2 pr-3">Forecast</th>
                           <th className="py-2 pr-3">Method</th>
+                          <th className="py-2 pr-3">Created</th>
                           <th className="py-2">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/60">
                         {summary.recent_forecasts.map((f) => (
                           <tr key={String(f.id)}>
-                            <td className="py-2 pr-3 font-medium text-text-primary">
-                              {String(f.name)}
+                            <td className="py-2.5 pr-3">
+                              <div className="font-medium text-text-primary">{String(f.name)}</div>
+                              <div className="mt-0.5">
+                                <CopyableId id={String(f.id)} />
+                              </div>
                             </td>
-                            <td className="py-2 pr-3 font-mono text-text-secondary">
-                              {String(f.selected_method)}
+                            <td className="py-2.5 pr-3 text-text-secondary">
+                              {formatMethodLabel(String(f.selected_method))}
                             </td>
-                            <td className="py-2">
-                              <StatusIndicator label={String(f.status)} tone="success" />
+                            <td className="py-2.5 pr-3 text-text-muted">
+                              {formatDateTime(String(f.created_at))}
+                            </td>
+                            <td className="py-2.5">
+                              <StatusIndicator
+                                label={formatStatusLabel(String(f.status))}
+                                tone="success"
+                              />
                             </td>
                           </tr>
                         ))}
@@ -229,16 +260,16 @@ export function OverviewPage() {
                     </table>
                   </div>
                 )}
-              </div>
+              </section>
 
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-text-primary">Recent Experiments</h2>
                   <Link
-                    to="/simulation-lab"
+                    to="/experiments"
                     className="text-xs font-medium text-info hover:underline"
                   >
-                    View all
+                    View History
                   </Link>
                 </div>
                 {summary.recent_experiments.length === 0 ? (
@@ -248,22 +279,32 @@ export function OverviewPage() {
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-border uppercase text-text-muted">
                         <tr>
-                          <th className="py-2 pr-3">Name</th>
+                          <th className="py-2 pr-3">Experiment</th>
                           <th className="py-2 pr-3">Source</th>
+                          <th className="py-2 pr-3">Created</th>
                           <th className="py-2">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/60">
                         {summary.recent_experiments.map((e) => (
                           <tr key={String(e.id)}>
-                            <td className="py-2 pr-3 font-medium text-text-primary">
-                              {String(e.name)}
+                            <td className="py-2.5 pr-3">
+                              <div className="font-medium text-text-primary">{String(e.name)}</div>
+                              <div className="mt-0.5">
+                                <CopyableId id={String(e.id)} />
+                              </div>
                             </td>
-                            <td className="py-2 pr-3">
+                            <td className="py-2.5 pr-3">
                               <DataSourceBadge sourceType={String(e.source_type)} />
                             </td>
-                            <td className="py-2">
-                              <StatusIndicator label={String(e.status)} tone="success" />
+                            <td className="py-2.5 pr-3 text-text-muted">
+                              {formatDateTime(String(e.created_at))}
+                            </td>
+                            <td className="py-2.5">
+                              <StatusIndicator
+                                label={formatStatusLabel(String(e.status))}
+                                tone="success"
+                              />
                             </td>
                           </tr>
                         ))}
@@ -271,37 +312,9 @@ export function OverviewPage() {
                     </table>
                   </div>
                 )}
-              </div>
+              </section>
             </div>
           )}
-
-          {infoQuery.data ? (
-            <div className="rounded-xl border border-border bg-surface p-5">
-              <h2 className="text-sm font-semibold text-text-primary">
-                Platform Governance & Methodology Versions
-              </h2>
-              <dl className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-                <div>
-                  <dt className="text-text-muted">Application Version</dt>
-                  <dd className="mt-0.5 font-mono text-text-primary">
-                    {infoQuery.data.application_version} ({infoQuery.data.api_version})
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-text-muted">Supported Data Schemas</dt>
-                  <dd className="mt-0.5 font-mono text-text-primary">
-                    {infoQuery.data.supported_schema_versions.join(", ")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-text-muted">Scope Boundary</dt>
-                  <dd className="mt-0.5 text-text-secondary">
-                    Offline advisory digital twin · No physical facility control
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          ) : null}
         </>
       ) : null}
     </div>

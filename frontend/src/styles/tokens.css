@@ -1,12 +1,58 @@
 :root {
-  --color-background: #0B1120;
-  --color-sidebar: #0E1729;
-  --color-surface: #111C30;
-  --color-surface-elevated: #17243A;
-  --color-surface-hover: #1C2C45;
-  --color-border: #2A3850;
+  /* Light Theme Foundation */
+  --color-background: #F4F7FB;
+  --color-sidebar: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F8FAFC;
+  --color-surface-hover: #EEF2F7;
+  --color-border: #E2E8F0;
+
   --color-primary: #2563EB;
   --color-primary-hover: #1D4ED8;
+  --color-primary-foreground: #FFFFFF;
+  --color-accent: #0D9488;
+  --color-nav-selected-bg: #DBEAFE;
+  --color-nav-selected-text: #1E40AF;
+
+  --color-text-primary: #172033;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
+
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-error: #DC2626;
+  --color-info: #0369A1;
+  --color-neutral: #64748B;
+
+  /* Chart Tokens (Light) */
+  --chart-grid: #E2E8F0;
+  --chart-axis: #64748B;
+  --chart-tooltip-bg: #FFFFFF;
+  --chart-tooltip-border: #CBD5E1;
+  --chart-historical: #2563EB;
+  --chart-forecast: #0D9488;
+  --chart-baseline: #64748B;
+  --chart-alt-a: #2563EB;
+  --chart-alt-b: #7C3AED;
+  --chart-alt-extra: #0D9488;
+}
+
+.dark {
+  /* Dark Theme Foundation */
+  --color-background: #0B1220;
+  --color-sidebar: #111B2D;
+  --color-surface: #152136;
+  --color-surface-elevated: #1B2940;
+  --color-surface-hover: #22334D;
+  --color-border: #29374B;
+
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-foreground: #FFFFFF;
+  --color-accent: #2DD4BF;
+  --color-nav-selected-bg: #1E3A5F;
+  --color-nav-selected-text: #F1F5F9;
+
   --color-text-primary: #F1F5F9;
   --color-text-secondary: #CBD5E1;
   --color-text-muted: #94A3B8;
@@ -17,10 +63,15 @@
   --color-info: #38BDF8;
   --color-neutral: #94A3B8;
 
+  /* Chart Tokens (Dark) */
+  --chart-grid: #29374B;
+  --chart-axis: #94A3B8;
+  --chart-tooltip-bg: #152136;
+  --chart-tooltip-border: #334155;
   --chart-historical: #60A5FA;
-  --chart-forecast: #22D3EE;
+  --chart-forecast: #2DD4BF;
   --chart-baseline: #94A3B8;
-  --chart-alt-a: #3B82F6;
+  --chart-alt-a: #60A5FA;
   --chart-alt-b: #A78BFA;
   --chart-alt-extra: #2DD4BF;
 }

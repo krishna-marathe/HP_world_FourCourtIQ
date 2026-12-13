@@ -44,9 +44,9 @@ describe("AppShell and OverviewPage", () => {
     );
 
     render(<App />);
-    expect(screen.getByText("HP ForecourtIQ")).toBeInTheDocument();
+    expect(screen.getAllByText("HP ForecourtIQ").length).toBeGreaterThan(0);
     expect(await screen.findByText("Connected")).toBeInTheDocument();
-    expect(await screen.findByText("No datasets imported or generated yet")).toBeInTheDocument();
+    expect(await screen.findByText("No analytical records yet")).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 });

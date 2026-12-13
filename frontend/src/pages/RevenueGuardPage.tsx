@@ -11,9 +11,17 @@ import { DataSourceBadge } from "../components/feedback/DataSourceBadge";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
 import { PageHeader } from "../components/layout/PageHeader";
+import { Accordion } from "../components/ui/Accordion";
+import { CopyableId } from "../components/ui/CopyableId";
+import { SkeletonBlock } from "../components/ui/SkeletonBlock";
+import { useToast } from "../context/ToastContext";
+import { useWorkspace } from "../context/WorkspaceContext";
+import { formatDateTime, formatShortId } from "../utils/formatters";
 
 export function RevenueGuardPage() {
   const queryClient = useQueryClient();
+  const { notify } = useToast();
+  const { selectedRunId } = useWorkspace();
   const [runId, setRunId] = useState("");
   const [scenarioId, setScenarioId] = useState("");
   const [calcType, setCalcType] = useState("ILLUSTRATIVE_REVENUE_DIFFERENCE");
@@ -26,7 +34,7 @@ export function RevenueGuardPage() {
 
   const completedRuns =
     experimentsQuery.data?.items.filter((e) => e.latest_run_id && e.status === "COMPLETED") ?? [];
-  const activeRunId = runId || completedRuns[0]?.latest_run_id || "";
+  const activeRunId = runId || selectedRunId || completedRuns[0]?.latest_run_id || "";
 
   const runResultsQuery = useQuery({
     queryKey: ["run-results", activeRunId],
@@ -45,7 +53,8 @@ export function RevenueGuardPage() {
 
   const calcMutation = useMutation({
     mutationFn: createFinancialCalculation,
-    onSuccess: () => {
+    onSuccess: (res) => {
+      notify(`Illustrative estimate recorded: ${res.currency_code} ${res.result_amount_major}`, "success");
       void queryClient.invalidateQueries({ queryKey: ["financial-calculations"] });
     },
   });
@@ -77,25 +86,25 @@ export function RevenueGuardPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-xl border border-border bg-surface p-5"
+        className="space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
       >
-        <h2 className="text-base font-semibold text-text-primary">
+        <h2 className="text-sm font-semibold text-text-primary">
           Compute Illustrative Financial Difference
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-xs text-text-secondary">
-            Completed Run
+            Completed Experiment Run
             <select
               value={activeRunId}
               onChange={(e) => {
                 setRunId(e.target.value);
                 setScenarioId("");
               }}
-              className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+              className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
             >
               {completedRuns.map((e) => (
                 <option key={e.id} value={e.latest_run_id!}>
-                  {e.name}
+                  {e.name} · #{formatShortId(e.latest_run_id!)}
                 </option>
               ))}
             </select>
@@ -105,7 +114,7 @@ export function RevenueGuardPage() {
             <select
               value={activeScenarioId}
               onChange={(e) => setScenarioId(e.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+              className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
             >
               {alternatives.map((a) => (
                 <option key={a.scenario_id} value={a.scenario_id}>
@@ -115,11 +124,11 @@ export function RevenueGuardPage() {
             </select>
           </label>
           <label className="text-xs text-text-secondary">
-            Classification
+            Illustrative Classification
             <select
               value={calcType}
               onChange={(e) => setCalcType(e.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+              className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
             >
               <option value="ILLUSTRATIVE_REVENUE_DIFFERENCE">
                 Illustrative Revenue Difference
@@ -139,7 +148,7 @@ export function RevenueGuardPage() {
               placeholder="e.g., 150.00"
               value={unitValue}
               onChange={(e) => setUnitValue(e.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-text-primary"
+              className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
             />
           </label>
         </div>
@@ -152,13 +161,15 @@ export function RevenueGuardPage() {
         </button>
       </form>
 
-      {!calcsQuery.data?.items.length ? (
+      {calcsQuery.isLoading ? (
+        <SkeletonBlock className="h-44 w-full" />
+      ) : !calcsQuery.data?.items.length ? (
         <EmptyState
           title="No illustrative financial calculations yet"
           description="Enter an explicit user-supplied unit value assumption above to compute an illustrative estimate."
         />
       ) : (
-        <div className="rounded-xl border border-border bg-surface p-5">
+        <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
           <h3 className="mb-3 text-sm font-semibold text-text-primary">
             Persisted Illustrative Calculations
           </h3>
@@ -166,30 +177,62 @@ export function RevenueGuardPage() {
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border uppercase text-text-muted">
                 <tr>
+                  <th className="py-2 pr-4">Record</th>
                   <th className="py-2 pr-4">Classification</th>
                   <th className="py-2 pr-4">Source</th>
-                  <th className="py-2 pr-4">Amount (INR)</th>
-                  <th className="py-2">Unit Value</th>
+                  <th className="py-2 pr-4">Illustrative Amount</th>
+                  <th className="py-2 pr-4">Unit Value</th>
+                  <th className="py-2">Created</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60 tabular-nums">
-                {calcsQuery.data.items.map((c) => (
-                  <tr key={c.id}>
-                    <td className="py-2 pr-4 font-mono">{c.calculation_type}</td>
-                    <td className="py-2 pr-4">
-                      <DataSourceBadge sourceType={c.source_classification} />
-                    </td>
-                    <td className="py-2 pr-4 font-semibold">
-                      {c.currency_code} {c.result_amount_major}
-                    </td>
-                    <td className="py-2 font-mono">{String(c.assumptions.unit_value ?? "—")}</td>
-                  </tr>
-                ))}
+                {calcsQuery.data.items.map((c) => {
+                  const isNegative = c.result_amount_minor < 0;
+                  return (
+                    <tr key={c.id}>
+                      <td className="py-2.5 pr-4">
+                        <CopyableId id={c.id} />
+                      </td>
+                      <td className="py-2.5 pr-4 text-text-primary">
+                        {c.calculation_type === "ILLUSTRATIVE_REVENUE_DIFFERENCE"
+                          ? "Illustrative revenue difference"
+                          : "Illustrative contribution difference"}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        <DataSourceBadge sourceType={c.source_classification} />
+                      </td>
+                      <td
+                        className={`py-2.5 pr-4 font-semibold ${
+                          isNegative ? "text-error" : "text-text-primary"
+                        }`}
+                      >
+                        {c.currency_code} {c.result_amount_major}
+                      </td>
+                      <td className="py-2.5 pr-4 font-mono text-text-secondary">
+                        {String(c.assumptions.unit_value ?? "â€”")}
+                      </td>
+                      <td className="py-2.5 text-text-muted">{formatDateTime(c.created_at)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
+
+      <Accordion
+        title="Financial Methodology & Interpretation Boundaries"
+        subtitle="Decimal arithmetic (ROUND_HALF_UP) and non-operational assumption disclosure"
+      >
+        <p className="text-xs leading-relaxed text-text-secondary">
+          Calculations multiply the fictional simulation completed-entity difference by your
+          explicitly supplied unit value using <span className="font-mono">Decimal</span>{" "}
+          arithmetic rounded half-up to minor currency units. Positive, zero, and negative results
+          are preserved without clamping. These figures are illustrative only and do not represent
+          verified HPCL profit or recovered revenue.
+        </p>
+      </Accordion>
     </div>
   );
 }
