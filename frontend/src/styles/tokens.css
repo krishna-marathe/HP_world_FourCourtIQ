@@ -1,0 +1,26 @@
+:root {
+  --color-background: #0B1120;
+  --color-sidebar: #0E1729;
+  --color-surface: #111C30;
+  --color-surface-elevated: #17243A;
+  --color-surface-hover: #1C2C45;
+  --color-border: #2A3850;
+  --color-primary: #3B82F6;
+  --color-primary-hover: #2563EB;
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #CBD5E1;
+  --color-text-muted: #94A3B8;
+
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #F87171;
+  --color-info: #38BDF8;
+  --color-neutral: #94A3B8;
+
+  --chart-historical: #60A5FA;
+  --chart-forecast: #22D3EE;
+  --chart-baseline: #94A3B8;
+  --chart-alt-a: #3B82F6;
+  --chart-alt-b: #A78BFA;
+  --chart-alt-extra: #2DD4BF;
+}

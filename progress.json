@@ -8,10 +8,10 @@
     "execution_mode": "SEQUENTIAL",
     "note": "Advance implementation authorization granted by Project Owner; final product acceptance remains PENDING explicit human approval."
   },
-  "current_phase": "01",
+  "current_phase": "02",
   "last_approved_phase": "00",
-  "last_completed_report": "quality/reports/phase-00.md",
-  "next_available_phase": "01",
+  "last_completed_report": "quality/reports/phase-01.md",
+  "next_available_phase": "02",
   "status": "AUTHORIZED",
   "phases": [
     {
@@ -48,28 +48,28 @@
       "id": "01",
       "phase_code": "PH-01",
       "title": "Project Foundation",
-      "status": "AUTHORIZED",
+      "status": "READY_FOR_REVIEW",
       "human_acceptance": "PENDING",
-      "completed_tasks": [],
-      "pending_tasks": [
+      "completed_tasks": [
         "PH01-T001", "PH01-T002", "PH01-T003", "PH01-T004",
         "PH01-T005", "PH01-T006", "PH01-T007", "PH01-T008",
         "PH01-T009", "PH01-T010", "PH01-T011", "PH01-T012",
         "PH01-T013", "PH01-T014", "PH01-T015", "PH01-T016"
       ],
+      "pending_tasks": [],
       "gates": {
-        "G01": "NOT_EVALUATED", "G02": "NOT_EVALUATED", "G03": "NOT_EVALUATED",
-        "G04": "NOT_EVALUATED", "G05": "NOT_EVALUATED", "G06": "NOT_EVALUATED",
-        "G07": "NOT_EVALUATED", "G08": "PENDING_APPROVAL"
+        "G01": "PASS", "G02": "PASS", "G03": "PASS",
+        "G04": "PASS", "G05": "PASS", "G06": "NOT_APPLICABLE",
+        "G07": "PASS", "G08": "PENDING_APPROVAL"
       },
-      "report": null,
+      "report": "quality/reports/phase-01.md",
       "evidence": []
     },
     {
       "id": "02",
       "phase_code": "PH-02",
       "title": "Data Studio",
-      "status": "NOT_STARTED",
+      "status": "AUTHORIZED",
       "human_acceptance": "PENDING",
       "completed_tasks": [],
       "pending_tasks": [],
