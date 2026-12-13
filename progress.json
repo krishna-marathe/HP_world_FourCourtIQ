@@ -1,70 +1,176 @@
 {
-  "schema_version": 1,
-  "current_phase": "00",
-  "status": "not_started",
+  "schema_version": 2,
+  "project_name": "HP ForecourtIQ",
+  "project_version": "0.1.0-alpha",
+  "documentation_baseline": "v2.0",
+  "advance_implementation_authorization": {
+    "authorized_phases": ["01", "02", "03", "04", "05", "06", "07", "08"],
+    "execution_mode": "SEQUENTIAL",
+    "note": "Advance implementation authorization granted by Project Owner; final product acceptance remains PENDING explicit human approval."
+  },
+  "current_phase": "01",
+  "last_approved_phase": "00",
+  "last_completed_report": "quality/reports/phase-00.md",
+  "next_available_phase": "01",
+  "status": "AUTHORIZED",
   "phases": [
     {
       "id": "00",
-      "title": "Workspace and requirements audit",
-      "status": "not_started",
-      "report": null,
-      "approval": null
+      "phase_code": "PH-00",
+      "title": "Workspace and Requirements Audit",
+      "status": "APPROVED",
+      "human_acceptance": "APPROVED",
+      "completed_tasks": [
+        "PH00-T001", "PH00-T002", "PH00-T003", "PH00-T004",
+        "PH00-T005", "PH00-T006", "PH00-T007", "PH00-T008",
+        "PH00-T009", "PH00-T010", "PH00-T011", "PH00-T012",
+        "PH00-T013", "PH00-T014"
+      ],
+      "pending_tasks": [],
+      "gates": {
+        "G01": "PASS",
+        "G02": "NOT_APPLICABLE",
+        "G03": "NOT_APPLICABLE",
+        "G04": "PASS",
+        "G05": "NOT_APPLICABLE",
+        "G06": "NOT_APPLICABLE",
+        "G07": "PASS",
+        "G08": "APPROVED"
+      },
+      "report": "quality/reports/phase-00.md",
+      "evidence": [
+        "quality/evidence/phase-00/workspace-inventory.txt",
+        "quality/evidence/phase-00/environment-check.txt",
+        "quality/evidence/phase-00/proposed_progress.json"
+      ]
     },
     {
       "id": "01",
-      "title": "Foundation",
-      "status": "not_started",
+      "phase_code": "PH-01",
+      "title": "Project Foundation",
+      "status": "AUTHORIZED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [
+        "PH01-T001", "PH01-T002", "PH01-T003", "PH01-T004",
+        "PH01-T005", "PH01-T006", "PH01-T007", "PH01-T008",
+        "PH01-T009", "PH01-T010", "PH01-T011", "PH01-T012",
+        "PH01-T013", "PH01-T014", "PH01-T015", "PH01-T016"
+      ],
+      "gates": {
+        "G01": "NOT_EVALUATED", "G02": "NOT_EVALUATED", "G03": "NOT_EVALUATED",
+        "G04": "NOT_EVALUATED", "G05": "NOT_EVALUATED", "G06": "NOT_EVALUATED",
+        "G07": "NOT_EVALUATED", "G08": "PENDING_APPROVAL"
+      },
       "report": null,
-      "approval": null
+      "evidence": []
     },
     {
       "id": "02",
+      "phase_code": "PH-02",
       "title": "Data Studio",
-      "status": "not_started",
+      "status": "NOT_STARTED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
       "report": null,
-      "approval": null
+      "evidence": []
     },
     {
       "id": "03",
-      "title": "Abstract simulation and metrics",
-      "status": "not_started",
+      "phase_code": "PH-03",
+      "title": "Core Simulation Engine",
+      "status": "NOT_STARTED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
       "report": null,
-      "approval": null
+      "evidence": []
     },
     {
       "id": "04",
-      "title": "Forecasting",
-      "status": "not_started",
+      "phase_code": "PH-04",
+      "title": "Demand Intelligence",
+      "status": "NOT_STARTED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
       "report": null,
-      "approval": null
+      "evidence": []
     },
     {
       "id": "05",
-      "title": "Experiment and decision engine",
-      "status": "not_started",
+      "phase_code": "PH-05",
+      "title": "Experiment and Decision Intelligence",
+      "status": "NOT_STARTED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
       "report": null,
-      "approval": null
+      "evidence": []
     },
     {
       "id": "06",
-      "title": "End-to-end UI integration",
-      "status": "not_started",
+      "phase_code": "PH-06",
+      "title": "Frontend Integration",
+      "status": "NOT_STARTED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
       "report": null,
-      "approval": null
+      "evidence": []
     },
     {
       "id": "07",
-      "title": "RevenueGuard and optional extensions",
-      "status": "not_started",
+      "phase_code": "PH-07",
+      "title": "Business Intelligence",
+      "status": "NOT_STARTED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
       "report": null,
-      "approval": null
+      "evidence": []
     },
     {
       "id": "08",
-      "title": "Release verification and handover",
-      "status": "not_started",
+      "phase_code": "PH-08",
+      "title": "Final Verification and Release",
+      "status": "NOT_STARTED",
+      "human_acceptance": "PENDING",
+      "completed_tasks": [],
+      "pending_tasks": [],
+      "gates": {},
       "report": null,
-      "approval": null
+      "evidence": []
+    }
+  ],
+  "requirement_inventory": {
+    "product_requirements_total": 106,
+    "functional_requirements_total": 121,
+    "non_functional_requirements_total": 186,
+    "test_cases_total": 348,
+    "verified_count": 0
+  },
+  "active_blockers": [],
+  "architecture_decisions": [
+    "docs/decisions/ADR-001-governance-and-stack.md",
+    "docs/decisions/ADR-002-data-db-api-reconciliation.md"
+  ],
+  "deferred_extensions": [
+    "PR-FCT-011: Advanced Forecasting Extension (P2)"
+  ],
+  "approval_history": [
+    {
+      "phase": "00",
+      "decision": "APPROVED",
+      "date": "2026-12-13",
+      "notes": "Phase 00 audit accepted with advance sequential implementation authorization for Phases 01-08."
     }
   ]
 }
