@@ -8,6 +8,7 @@ import {
   fetchExperimentRunResults,
   fetchExperiments,
 } from "../api/contracts/experiments";
+import { apiRequest } from "../api/client";
 import { ApiClientError } from "../api/errors";
 import { DataSourceBadge } from "../components/feedback/DataSourceBadge";
 import { EmptyState } from "../components/feedback/EmptyState";
@@ -15,10 +16,25 @@ import { ErrorState } from "../components/feedback/ErrorState";
 import { LoadingState } from "../components/feedback/LoadingState";
 import { StatusIndicator } from "../components/feedback/StatusIndicator";
 import { PageHeader } from "../components/layout/PageHeader";
+import { useWorkspace } from "../context/WorkspaceContext";
+
+interface SensitivityData {
+  run_id: string;
+  ephemeral: boolean;
+  factors: number[];
+  results: Array<{
+    scenario_name: string;
+    arrival_factor: number;
+    arrival_rate_per_period: number;
+    wait_p90: number | null;
+    throughput: number | null;
+  }>;
+  note: string;
+}
 
 export function SimulationLabPage() {
   const queryClient = useQueryClient();
-  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const { selectedRunId, setSelectedRunId } = useWorkspace();
   const [expName, setExpName] = useState("Multi-Channel Capacity Experiment");
   const [datasetVersionId, setDatasetVersionId] = useState("");
   const [arrivalRate, setArrivalRate] = useState(12.0);
@@ -87,6 +103,13 @@ export function SimulationLabPage() {
       void queryClient.invalidateQueries({ queryKey: ["experiments"] });
       void queryClient.invalidateQueries({ queryKey: ["workspace-summary"] });
     },
+  });
+
+  const sensitivityMutation = useMutation({
+    mutationFn: (runId: string) =>
+      apiRequest<SensitivityData>(`/experiment-runs/${runId}/sensitivity`, {
+        method: "POST",
+      }),
   });
 
   function handleSubmit(e: FormEvent) {
@@ -270,6 +293,58 @@ export function SimulationLabPage() {
 
           {resultsQuery.data ? (
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-5 py-3">
+                <span className="text-xs text-text-secondary">
+                  Run Sensitivity Evaluation (+/-20% arrival rate perturbation without mutating
+                  stored results)
+                </span>
+                <button
+                  type="button"
+                  disabled={sensitivityMutation.isPending}
+                  onClick={() => activeRunId && sensitivityMutation.mutate(activeRunId)}
+                  className="rounded-md border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:opacity-50"
+                >
+                  {sensitivityMutation.isPending ? "Running Sensitivity..." : "Run Sensitivity Check"}
+                </button>
+              </div>
+
+              {sensitivityMutation.data ? (
+                <div className="rounded-xl border border-border bg-surface p-5">
+                  <h4 className="mb-2 text-sm font-semibold text-text-primary">
+                    Ephemeral Sensitivity Results (+/-20% Arrival Rate)
+                  </h4>
+                  <p className="mb-3 text-xs text-text-muted">{sensitivityMutation.data.note}</p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-border uppercase text-text-muted">
+                        <tr>
+                          <th className="py-2 pr-4">Scenario</th>
+                          <th className="py-2 pr-4">Factor</th>
+                          <th className="py-2 pr-4">Arrival Rate</th>
+                          <th className="py-2 pr-4">Wait P90</th>
+                          <th className="py-2">Throughput</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/60 tabular-nums">
+                        {sensitivityMutation.data.results.map((r, idx) => (
+                          <tr key={`${r.scenario_name}-${idx}`}>
+                            <td className="py-2 pr-4 font-medium">{r.scenario_name}</td>
+                            <td className="py-2 pr-4 font-mono">{r.arrival_factor}x</td>
+                            <td className="py-2 pr-4">{r.arrival_rate_per_period}</td>
+                            <td className="py-2 pr-4">
+                              {r.wait_p90 !== null ? r.wait_p90.toFixed(4) : "—"}
+                            </td>
+                            <td className="py-2">
+                              {r.throughput !== null ? r.throughput.toFixed(4) : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
+
               {resultsQuery.data.scenarios.map((sc) => (
                 <div
                   key={sc.scenario_id}

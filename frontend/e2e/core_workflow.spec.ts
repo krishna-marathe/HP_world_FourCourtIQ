@@ -22,7 +22,7 @@ test("full analytical workflow, responsive viewports, and axe accessibility", as
   expect(criticalViolations).toEqual([]);
 
   // 1. Data Studio: generate synthetic dataset
-  await page.getByRole("link", { name: "Data Studio" }).click();
+  await page.getByRole("link", { name: "Data Studio", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Data Studio" })).toBeVisible();
   await page.getByRole("button", { name: "Generate Synthetic Dataset" }).click();
   await expect(page.getByText(/synthetic dataset/i).first()).toBeVisible({ timeout: 15_000 });
@@ -32,7 +32,9 @@ test("full analytical workflow, responsive viewports, and axe accessibility", as
   await page.getByRole("link", { name: "Demand Intelligence" }).click();
   await expect(page.getByRole("heading", { name: "Demand Intelligence" })).toBeVisible();
   await page.getByRole("button", { name: "Run Forecast & Evaluation" }).click();
-  await expect(page.getByText(/Chronological Rolling-Origin Evaluation/i)).toBeVisible({
+  await expect(
+    page.getByRole("heading", { name: /Chronological Rolling-Origin Evaluation/i })
+  ).toBeVisible({
     timeout: 15_000,
   });
   await page.screenshot({

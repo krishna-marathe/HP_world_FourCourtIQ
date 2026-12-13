@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
 import { FormEvent, useState } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import {
   fetchDatasetRecords,
@@ -19,10 +28,11 @@ import { StatusIndicator } from "../components/feedback/StatusIndicator";
 import { PageHeader } from "../components/layout/PageHeader";
 import { MetricCard } from "../components/ui/MetricCard";
 import { PaginationControls } from "../components/ui/PaginationControls";
+import { useWorkspace } from "../context/WorkspaceContext";
 
 export function DataStudioPage() {
   const queryClient = useQueryClient();
-  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
+  const { selectedDatasetVersionId, setSelectedDatasetVersionId } = useWorkspace();
   const [recordsPage, setRecordsPage] = useState(1);
 
   // Synthetic generator state
@@ -47,7 +57,7 @@ export function DataStudioPage() {
   });
 
   const activeVersionId =
-    selectedVersionId ?? datasetsQuery.data?.items[0]?.latest_version_id ?? null;
+    selectedDatasetVersionId ?? datasetsQuery.data?.items[0]?.latest_version_id ?? null;
 
   const summaryQuery = useQuery({
     queryKey: ["dataset-summary", activeVersionId],
@@ -70,7 +80,7 @@ export function DataStudioPage() {
   const generateMutation = useMutation({
     mutationFn: generateSyntheticDataset,
     onSuccess: (res) => {
-      setSelectedVersionId(res.dataset_version_id);
+      setSelectedDatasetVersionId(res.dataset_version_id);
       setRecordsPage(1);
       setActionMessage(
         res.reused_existing
@@ -85,7 +95,7 @@ export function DataStudioPage() {
   const importMutation = useMutation({
     mutationFn: importCsvDataset,
     onSuccess: (res) => {
-      setSelectedVersionId(res.dataset_version_id);
+      setSelectedDatasetVersionId(res.dataset_version_id);
       setRecordsPage(1);
       setActionMessage(
         res.reused_existing
@@ -329,7 +339,7 @@ export function DataStudioPage() {
                           <button
                             type="button"
                             onClick={() => {
-                              setSelectedVersionId(ds.latest_version_id);
+                              setSelectedDatasetVersionId(ds.latest_version_id);
                               setRecordsPage(1);
                             }}
                             className="rounded-md border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover"
@@ -381,38 +391,75 @@ export function DataStudioPage() {
           ) : null}
 
           {recordsQuery.data ? (
-            <div className="rounded-xl border border-border bg-surface p-5">
-              <h3 className="mb-3 text-sm font-semibold text-text-primary">
-                Aggregate Observations
-              </h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-border uppercase text-text-muted">
-                    <tr>
-                      <th className="py-2 pr-4">Period Index</th>
-                      <th className="py-2 pr-4">Period Start (UTC)</th>
-                      <th className="py-2 pr-4">Demand Count</th>
-                      <th className="py-2">Completed Count</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60 tabular-nums">
-                    {recordsQuery.data.items.map((r) => (
-                      <tr key={r.id}>
-                        <td className="py-2 pr-4">{r.period_index}</td>
-                        <td className="py-2 pr-4 font-mono">{r.period_start}</td>
-                        <td className="py-2 pr-4">{r.demand_count}</td>
-                        <td className="py-2">{r.completed_count ?? "null"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <div className="space-y-6">
+              <div className="rounded-xl border border-border bg-surface p-5">
+                <h3 className="mb-3 text-sm font-semibold text-text-primary">
+                  Historical Demand Profile (Current Page)
+                </h3>
+                <div className="h-56 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={recordsQuery.data.items.map((r) => ({
+                        period: `P${r.period_index}`,
+                        demand: r.demand_count,
+                      }))}
+                    >
+                      <CartesianGrid stroke="#2A3850" strokeDasharray="3 3" />
+                      <XAxis dataKey="period" stroke="#94A3B8" tick={{ fontSize: 11 }} />
+                      <YAxis stroke="#94A3B8" tick={{ fontSize: 11 }} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#111C30",
+                          borderColor: "#2A3850",
+                          color: "#F1F5F9",
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="demand"
+                        name="Demand Count"
+                        stroke="#60A5FA"
+                        fill="#3B82F6"
+                        fillOpacity={0.2}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
-              <PaginationControls
-                page={recordsQuery.data.pagination.page}
-                totalPages={recordsQuery.data.pagination.total_pages}
-                totalItems={recordsQuery.data.pagination.total_items}
-                onPageChange={setRecordsPage}
-              />
+
+              <div className="rounded-xl border border-border bg-surface p-5">
+                <h3 className="mb-3 text-sm font-semibold text-text-primary">
+                  Aggregate Observations
+                </h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-border uppercase text-text-muted">
+                      <tr>
+                        <th className="py-2 pr-4">Period Index</th>
+                        <th className="py-2 pr-4">Period Start (UTC)</th>
+                        <th className="py-2 pr-4">Demand Count</th>
+                        <th className="py-2">Completed Count</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/60 tabular-nums">
+                      {recordsQuery.data.items.map((r) => (
+                        <tr key={r.id}>
+                          <td className="py-2 pr-4">{r.period_index}</td>
+                          <td className="py-2 pr-4 font-mono">{r.period_start}</td>
+                          <td className="py-2 pr-4">{r.demand_count}</td>
+                          <td className="py-2">{r.completed_count ?? "null"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <PaginationControls
+                  page={recordsQuery.data.pagination.page}
+                  totalPages={recordsQuery.data.pagination.total_pages}
+                  totalItems={recordsQuery.data.pagination.total_items}
+                  onPageChange={setRecordsPage}
+                />
+              </div>
             </div>
           ) : null}
         </div>
