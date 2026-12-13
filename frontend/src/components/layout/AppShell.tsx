@@ -13,7 +13,7 @@ export function AppShell({ children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-background text-text-primary">
+    <div className="flex min-h-screen overflow-x-clip bg-background text-text-primary">
       {mobileOpen ? (
         <div
           className="fixed inset-0 z-20 bg-black/50 lg:hidden"
@@ -34,7 +34,7 @@ export function AppShell({ children }: AppShellProps) {
           onToggleCollapse={() => setCollapsed((prev) => !prev)}
           onOpenMobile={() => setMobileOpen(true)}
         />
-        <main className="w-full flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           <ErrorBoundary>{children}</ErrorBoundary>
         </main>
       </div>

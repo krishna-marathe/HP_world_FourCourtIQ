@@ -30,6 +30,9 @@ class WorkspaceSummaryData(BaseModel):
 
     dataset_count: int
     selected_dataset: dict[str, Any] | None = None
+    historical_series: dict[str, Any] | None = None
+    latest_forecast: dict[str, Any] | None = None
+    latest_recommendation: dict[str, Any] | None = None
     recent_forecasts: list[dict[str, Any]]
     recent_experiments: list[dict[str, Any]]
     available_recommendations: int

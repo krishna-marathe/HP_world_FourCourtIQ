@@ -101,6 +101,32 @@ class AggregateRecordListData(BaseModel):
     pagination: PaginationMeta
 
 
+class DatasetSeriesPoint(BaseModel):
+    """Single point in a bounded full-series dataset visualization."""
+
+    period_index: int
+    period_start: str
+    demand_count: float
+    min_demand: int
+    max_demand: int
+    point_count: int
+
+
+class DatasetSeriesData(BaseModel):
+    """Bounded full-series dataset response."""
+
+    dataset_version_id: str
+    frequency: str
+    source_type: str
+    series_mode: str
+    total_records: int
+    returned_points: int
+    bucket_size: int
+    coverage_start: str
+    coverage_end: str
+    points: list[DatasetSeriesPoint]
+
+
 class ValidationReportData(BaseModel):
     """Structured validation report response."""
 

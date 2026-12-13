@@ -74,3 +74,10 @@ def test_comparison_and_recommendation_end_to_end(client: TestClient) -> None:
     ev_resp = client.get(f"/api/v1/recommendations/{rec_id}/evidence")
     assert ev_resp.status_code == 200
     assert len(ev_resp.json()["data"]) >= 4
+
+    ws_resp = client.get("/api/v1/workspace/summary")
+    assert ws_resp.status_code == 200
+    latest_rec = ws_resp.json()["data"]["latest_recommendation"]
+    assert latest_rec is not None
+    assert latest_rec["id"] == rec_id
+    assert len(latest_rec["evidence"]) >= 4

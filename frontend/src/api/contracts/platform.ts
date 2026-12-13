@@ -18,7 +18,57 @@ export interface ApplicationInfoData {
 
 export interface WorkspaceSummaryData {
   dataset_count: number;
-  selected_dataset: Record<string, unknown> | null;
+  selected_dataset: {
+    dataset_id: string;
+    dataset_version_id: string;
+    dataset_name: string;
+    frequency: string;
+    record_count: number;
+    source_type: string;
+    coverage_start: string;
+    coverage_end: string;
+    content_hash: string;
+  } | null;
+  historical_series?: {
+    series_mode: "EXACT" | "BUCKET_MEAN";
+    total_records: number;
+    returned_points: number;
+    points: Array<{
+      period_start: string;
+      demand_count: number;
+    }>;
+  } | null;
+  latest_forecast?: {
+    id: string;
+    name: string;
+    dataset_version_id: string;
+    compatible_with_selected: boolean;
+    selected_method: string;
+    status: string;
+    forecast_period_count: number;
+    created_at: string;
+    evaluations: Array<{
+      method_code: string;
+      mae: number;
+      rmse: number | null;
+      evaluation_count: number;
+      is_selected: boolean;
+    }>;
+  } | null;
+  latest_recommendation?: {
+    id: string;
+    experiment_id: string;
+    experiment_run_id: string;
+    decision_outcome: string;
+    objective_code: string;
+    created_at: string;
+    summary_text: string | null;
+    limitations: string[];
+    evidence: Array<{
+      evidence_type: string;
+      interpretation: string;
+    }>;
+  } | null;
   recent_forecasts: Record<string, unknown>[];
   recent_experiments: Record<string, unknown>[];
   available_recommendations: number;

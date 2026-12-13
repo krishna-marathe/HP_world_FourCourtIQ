@@ -15,6 +15,7 @@ import {
 import {
   fetchDatasetRecords,
   fetchDatasets,
+  fetchDatasetSeries,
   fetchDatasetSummary,
   fetchDatasetValidation,
   generateSyntheticDataset,
@@ -98,6 +99,12 @@ export function DataStudioPage() {
   const validationQuery = useQuery({
     queryKey: ["dataset-validation", activeVersionId],
     queryFn: () => fetchDatasetValidation(activeVersionId!),
+    enabled: Boolean(activeVersionId),
+  });
+
+  const seriesQuery = useQuery({
+    queryKey: ["dataset-series", activeVersionId],
+    queryFn: () => fetchDatasetSeries(activeVersionId!, 240),
     enabled: Boolean(activeVersionId),
   });
 
@@ -223,7 +230,20 @@ export function DataStudioPage() {
                 Frequency
                 <select
                   value={genFreq}
-                  onChange={(e) => setGenFreq(e.target.value as "DAILY" | "WEEKLY")}
+                  onChange={(e) => {
+                    const nextFreq = e.target.value as "DAILY" | "WEEKLY";
+                    setGenFreq(nextFreq);
+                    if (
+                      genName === "Synthetic Daily Forecourt Demand" ||
+                      genName === "Synthetic Weekly Forecourt Demand"
+                    ) {
+                      setGenName(
+                        nextFreq === "DAILY"
+                          ? "Synthetic Daily Forecourt Demand"
+                          : "Synthetic Weekly Forecourt Demand"
+                      );
+                    }
+                  }}
                   className="mt-1 h-10 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text-primary"
                 >
                   <option value="DAILY">Daily</option>
@@ -456,19 +476,27 @@ export function DataStudioPage() {
             </div>
           ) : null}
 
-          {recordsQuery.data ? (
+          {seriesQuery.data ? (
             <ChartContainer
               title={`Historical Demand Profile${activeDataset ? ` — ${activeDataset.name}` : ""}`}
-              description={`Showing page ${recordsQuery.data.pagination.page} of ${recordsQuery.data.pagination.total_pages} (${recordsQuery.data.items.length} of ${recordsQuery.data.pagination.total_items} total observations).`}
-              unit="entities"
+              description={
+                seriesQuery.data.series_mode === "EXACT"
+                  ? `Exact full series (${seriesQuery.data.returned_points} of ${seriesQuery.data.total_records} ${formatFrequencyLabel(seriesQuery.data.frequency).toLowerCase()} observations, ${seriesQuery.data.coverage_start.slice(0, 10)} to ${seriesQuery.data.coverage_end.slice(0, 10)}).`
+                  : `Bounded bucketed mean (${seriesQuery.data.returned_points} buckets of ${seriesQuery.data.bucket_size} periods across ${seriesQuery.data.total_records} total observations, ${seriesQuery.data.coverage_start.slice(0, 10)} to ${seriesQuery.data.coverage_end.slice(0, 10)}).`
+              }
+              unit="entities / period"
               sourceType={activeDataset?.source_type}
-              limitation="Chart reflects the currently displayed page of observations; use pagination below to inspect additional periods."
+              limitation={
+                seriesQuery.data.series_mode === "EXACT"
+                  ? "Displays every observation in the selected dataset version; use the paginated table below for row-level inspection."
+                  : `Series aggregated using deterministic ${seriesQuery.data.bucket_size}-period bucket means for bounded rendering; inspect exact raw rows in the paginated table below.`
+              }
             >
               <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
-                    data={recordsQuery.data.items.map((r) => ({
-                      period: `P${r.period_index}`,
+                    data={seriesQuery.data.points.map((r) => ({
+                      period: r.period_start.slice(0, 10),
                       demand: r.demand_count,
                     }))}
                   >
@@ -489,6 +517,7 @@ export function DataStudioPage() {
                       stroke="var(--chart-historical)"
                       fill="var(--chart-historical)"
                       fillOpacity={0.18}
+                      isAnimationActive={false}
                     />
                   </AreaChart>
                 </ResponsiveContainer>

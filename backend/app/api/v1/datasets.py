@@ -10,6 +10,7 @@ from app.schemas.dataset import (
     DatasetGenerateRequest,
     DatasetImportResponseData,
     DatasetListData,
+    DatasetSeriesData,
     DatasetVersionDetail,
     SuitabilityData,
     ValidationReportData,
@@ -19,6 +20,7 @@ from app.services.dataset_service import (
     get_dataset_detail,
     get_dataset_version,
     get_dataset_version_records,
+    get_dataset_version_series,
     get_dataset_version_suitability,
     get_dataset_version_summary,
     get_dataset_version_validation,
@@ -204,6 +206,19 @@ def api_get_dataset_version_records(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> SuccessEnvelope[object]:
     return ok(request, get_dataset_version_records(db, version_id, page=page, page_size=page_size))
+
+
+@router.get(
+    "/dataset-versions/{version_id}/series",
+    response_model=SuccessEnvelope[DatasetSeriesData],
+)
+def api_get_dataset_version_series(
+    request: Request,
+    version_id: str,
+    max_points: int = Query(default=240, ge=10, le=500),
+    db: Session = Depends(get_db),  # noqa: B008
+) -> SuccessEnvelope[object]:
+    return ok(request, get_dataset_version_series(db, version_id, max_points=max_points))
 
 
 @router.get("/dataset-versions/{version_id}/summary")

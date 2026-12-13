@@ -79,6 +79,19 @@ def test_generate_list_records_summary_validation_suitability(client: TestClient
     assert ws_resp.status_code == 200
     assert ws_resp.json()["data"]["dataset_count"] == 1
     assert ws_resp.json()["data"]["selected_dataset"]["dataset_version_id"] == ver_id
+    assert ws_resp.json()["data"]["historical_series"]["series_mode"] == "EXACT"
+    assert ws_resp.json()["data"]["historical_series"]["total_records"] == 21
+
+    series_exact = client.get(f"/api/v1/dataset-versions/{ver_id}/series?max_points=50")
+    assert series_exact.status_code == 200
+    assert series_exact.json()["data"]["series_mode"] == "EXACT"
+    assert series_exact.json()["data"]["returned_points"] == 21
+
+    series_bucketed = client.get(f"/api/v1/dataset-versions/{ver_id}/series?max_points=10")
+    assert series_bucketed.status_code == 200
+    assert series_bucketed.json()["data"]["series_mode"] == "BUCKET_MEAN"
+    assert series_bucketed.json()["data"]["bucket_size"] == 3
+    assert series_bucketed.json()["data"]["returned_points"] == 7
 
 
 def test_csv_import_and_duplicate_content_reuse(client: TestClient) -> None:

@@ -23,6 +23,8 @@ from app.schemas.dataset import (
     DatasetGenerateRequest,
     DatasetImportResponseData,
     DatasetListData,
+    DatasetSeriesData,
+    DatasetSeriesPoint,
     DatasetSummaryItem,
     DatasetVersionDetail,
     SuitabilityData,
@@ -471,6 +473,75 @@ def get_dataset_version_records(
             total_items=total_items,
             total_pages=total_pages,
         ),
+    )
+
+
+def get_dataset_version_series(
+    db: Session,
+    version_id: str,
+    *,
+    max_points: int = 240,
+) -> DatasetSeriesData:
+    """Return bounded full-series historical points (exact or uniform bucket mean)."""
+    ver = db.get(DatasetVersion, version_id)
+    if ver is None:
+        raise AppError(
+            code="DATASET_VERSION_NOT_FOUND",
+            message="Dataset version not found.",
+            status_code=404,
+        )
+    rows = (
+        db.execute(
+            select(AggregateRecord)
+            .where(AggregateRecord.dataset_version_id == version_id)
+            .order_by(AggregateRecord.period_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    total_records = len(rows)
+    if total_records <= max_points:
+        bucket_size = 1
+        series_mode = "EXACT"
+        points = [
+            DatasetSeriesPoint(
+                period_index=r.period_index,
+                period_start=r.period_start,
+                demand_count=float(r.demand_count),
+                min_demand=r.demand_count,
+                max_demand=r.demand_count,
+                point_count=1,
+            )
+            for r in rows
+        ]
+    else:
+        bucket_size = math.ceil(total_records / max_points)
+        series_mode = "BUCKET_MEAN"
+        points = []
+        for start in range(0, total_records, bucket_size):
+            chunk = rows[start : start + bucket_size]
+            demands = [c.demand_count for c in chunk]
+            points.append(
+                DatasetSeriesPoint(
+                    period_index=chunk[0].period_index,
+                    period_start=chunk[0].period_start,
+                    demand_count=round(sum(demands) / len(demands), 2),
+                    min_demand=min(demands),
+                    max_demand=max(demands),
+                    point_count=len(chunk),
+                )
+            )
+    return DatasetSeriesData(
+        dataset_version_id=ver.id,
+        frequency=ver.frequency,
+        source_type=ver.source_type,
+        series_mode=series_mode,
+        total_records=total_records,
+        returned_points=len(points),
+        bucket_size=bucket_size,
+        coverage_start=ver.coverage_start,
+        coverage_end=ver.coverage_end,
+        points=points,
     )
 
 

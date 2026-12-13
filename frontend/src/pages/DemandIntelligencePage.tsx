@@ -262,11 +262,16 @@ export function DemandIntelligencePage() {
 
           <ChartContainer
             title={`${activeForecast.name} — ${formatMethodLabel(activeForecast.selected_method)}`}
-            description={`Created ${formatDateTime(activeForecast.created_at)} · Horizon: ${activeForecast.forecast_period_count} periods`}
+            description={`Created ${formatDateTime(activeForecast.created_at)} · Horizon: ${activeForecast.forecast_period_count} periods${
+              activeVersionId && activeForecast.dataset_version_id !== activeVersionId
+                ? " · Originating dataset differs from workspace dataset selected for new forecasts"
+                : ""
+            }`}
             unit="entities"
             limitation="Forecast uncertainty bounds are unavailable in this release and are intentionally not fabricated."
             actions={
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyableId id={activeForecast.dataset_version_id} label="Dataset" />
                 <CopyableId id={activeForecast.id} label="ID" />
                 <StatusIndicator
                   label={formatStatusLabel(activeForecast.status)}

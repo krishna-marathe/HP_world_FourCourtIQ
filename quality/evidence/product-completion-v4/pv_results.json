@@ -1,0 +1,26 @@
+{
+  "pv001_startup_seconds": [
+    9.1625,
+    7.4434,
+    6.3525,
+    6.8847,
+    6.9334
+  ],
+  "pv001_max_seconds": 9.1625,
+  "pv003_api_latency": {
+    "samples": 120,
+    "p50_ms": 6.51,
+    "p95_ms": 12.56,
+    "max_ms": 69.97
+  },
+  "pv004_10k_import_seconds": 0.9573,
+  "pv005_10k_analytics_seconds": 0.8595,
+  "pv006_10k_forecast_seconds": 0.3304,
+  "pv007_simpy_benchmark_seconds": 3.6304,
+  "pv008_memory_behaviour": {
+    "operations": 40,
+    "current_traced_kb": 560.46,
+    "peak_traced_kb": 15809.47,
+    "net_growth_kb": 561.38
+  }
+}

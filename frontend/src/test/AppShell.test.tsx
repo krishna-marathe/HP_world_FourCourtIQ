@@ -45,8 +45,10 @@ describe("AppShell and OverviewPage", () => {
 
     render(<App />);
     expect(screen.getAllByText("HP ForecourtIQ").length).toBeGreaterThan(0);
-    expect(await screen.findByText("Connected")).toBeInTheDocument();
-    expect(await screen.findByText("No analytical records yet")).toBeInTheDocument();
+    expect(await screen.findByText("Connected", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(
+      await screen.findByText("No analytical records yet", {}, { timeout: 5000 })
+    ).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 });

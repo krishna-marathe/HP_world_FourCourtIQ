@@ -22,7 +22,7 @@ export function ChartContainer({
   children,
 }: ChartContainerProps) {
   return (
-    <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 shadow-sm">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -39,7 +39,7 @@ export function ChartContainer({
         {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
       </div>
 
-      <div className="w-full">{children}</div>
+      <div className="w-full min-w-0 overflow-hidden">{children}</div>
 
       {limitation ? (
         <p className="mt-3 border-t border-border pt-2.5 text-[11px] text-text-muted">

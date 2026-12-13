@@ -9,25 +9,41 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
 import { fetchWorkspaceSummary } from "../api/contracts/platform";
 import { DataSourceBadge } from "../components/feedback/DataSourceBadge";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
 import { StatusIndicator } from "../components/feedback/StatusIndicator";
 import { PageHeader } from "../components/layout/PageHeader";
+import { ChartContainer } from "../components/ui/ChartContainer";
 import { CopyableId } from "../components/ui/CopyableId";
 import { MetricCard } from "../components/ui/MetricCard";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
+import { useWorkspace } from "../hooks/useAppContexts";
 import {
   formatDateTime,
+  formatFrequencyLabel,
   formatMethodLabel,
+  formatNumber,
+  formatOutcomeLabel,
   formatStatusLabel,
 } from "../utils/formatters";
 
 export function OverviewPage() {
+  const { selectedDatasetVersionId } = useWorkspace();
   const summaryQuery = useQuery({
-    queryKey: ["workspace-summary"],
-    queryFn: () => fetchWorkspaceSummary(),
+    queryKey: ["workspace-summary", selectedDatasetVersionId],
+    queryFn: () => fetchWorkspaceSummary(selectedDatasetVersionId ?? undefined),
   });
 
   const summary = summaryQuery.data;
@@ -212,8 +228,246 @@ export function OverviewPage() {
               }
             />
           ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+            <>
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <div className="min-w-0 xl:col-span-2">
+                  {summary.selected_dataset && summary.historical_series ? (
+                    <ChartContainer
+                      title={`Historical Demand — ${summary.selected_dataset.dataset_name}`}
+                      description={
+                        summary.historical_series.series_mode === "EXACT"
+                          ? `Exact full series (${summary.historical_series.returned_points} of ${summary.historical_series.total_records} ${formatFrequencyLabel(summary.selected_dataset.frequency).toLowerCase()} observations).`
+                          : `Bounded bucketed mean (${summary.historical_series.returned_points} buckets across ${summary.historical_series.total_records} observations).`
+                      }
+                      sourceType={summary.selected_dataset.source_type}
+                      unit="entities / period"
+                      limitation={`Coverage: ${summary.selected_dataset.coverage_start.slice(0, 10)} to ${summary.selected_dataset.coverage_end.slice(0, 10)} · SHA-256 ${summary.selected_dataset.content_hash.slice(0, 12)}…`}
+                      actions={
+                        <Link
+                          to="/data-studio"
+                          className="text-xs font-medium text-info hover:underline"
+                        >
+                          Inspect in Data Studio
+                        </Link>
+                      }
+                    >
+                      <div className="h-64 w-full min-w-0 overflow-hidden">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                          <AreaChart
+                            data={summary.historical_series.points.map((pt) => ({
+                              period: pt.period_start.slice(0, 10),
+                              demand: pt.demand_count,
+                            }))}
+                            margin={{ top: 8, right: 16, left: 0, bottom: 8 }}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" />
+                            <XAxis
+                              dataKey="period"
+                              tick={{ fill: "var(--color-text-muted)", fontSize: 11 }}
+                              minTickGap={24}
+                            />
+                            <YAxis
+                              tick={{ fill: "var(--color-text-muted)", fontSize: 11 }}
+                              width={44}
+                            />
+                            <Tooltip
+                              contentStyle={{
+                                backgroundColor: "var(--color-surface-elevated)",
+                                borderColor: "var(--color-border)",
+                                color: "var(--color-text-primary)",
+                                fontSize: "12px",
+                              }}
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="demand"
+                              name="Demand (units)"
+                              stroke="var(--color-chart-1)"
+                              fill="var(--color-chart-1)"
+                              fillOpacity={0.18}
+                              strokeWidth={2}
+                              isAnimationActive={false}
+                            />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </ChartContainer>
+                  ) : (
+                    <EmptyState
+                      title="No active dataset selected"
+                      description="Select or generate a dataset in Data Studio to view historical demand."
+                    />
+                  )}
+                </div>
+
+                <section className="min-w-0 flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-sm">
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="text-sm font-semibold text-text-primary">
+                          Latest Forecast & Evaluation
+                        </h2>
+                        <p className="text-xs text-text-secondary">
+                          Chronological rolling-origin accuracy summary
+                        </p>
+                      </div>
+                      <Link
+                        to="/demand-intelligence"
+                        className="shrink-0 text-xs font-medium text-info hover:underline"
+                      >
+                        Open
+                      </Link>
+                    </div>
+
+                    {summary.latest_forecast ? (
+                      <div className="space-y-3 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-medium text-text-primary">
+                            {summary.latest_forecast.name}
+                          </span>
+                          <StatusIndicator
+                            label={formatStatusLabel(summary.latest_forecast.status)}
+                            tone="success"
+                          />
+                        </div>
+                        {!summary.latest_forecast.compatible_with_selected ? (
+                          <p className="rounded-md border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-[11px] text-warning">
+                            Belongs to an earlier dataset version; generate a new forecast for the
+                            currently selected dataset.
+                          </p>
+                        ) : null}
+                        <div className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-surface-elevated p-3">
+                          <div>
+                            <p className="text-[11px] text-text-muted">Selected Method</p>
+                            <p className="font-medium text-text-primary">
+                              {formatMethodLabel(summary.latest_forecast.selected_method)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[11px] text-text-muted">Horizon</p>
+                            <p className="font-medium text-text-primary">
+                              {summary.latest_forecast.forecast_period_count} periods
+                            </p>
+                          </div>
+                        </div>
+                        {summary.latest_forecast.evaluations.length > 0 ? (
+                          <div className="space-y-1.5">
+                            <p className="text-[11px] font-medium text-text-muted">
+                              Method Comparison (Holdout Error)
+                            </p>
+                            {summary.latest_forecast.evaluations.map((ev) => (
+                              <div
+                                key={ev.method_code}
+                                className="flex flex-wrap items-center justify-between gap-1 rounded-md border border-border/70 bg-surface-elevated px-2.5 py-1.5"
+                              >
+                                <span className="font-medium text-text-primary">
+                                  {formatMethodLabel(ev.method_code)}
+                                  {ev.is_selected ? " (Selected)" : ""}
+                                </span>
+                                <span className="font-mono text-[11px] text-text-secondary">
+                                  MAE {formatNumber(ev.mae, 2)}
+                                  {ev.rmse !== null ? ` · RMSE ${formatNumber(ev.rmse, 2)}` : ""}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-text-muted">
+                        No forecasts generated yet. Open Demand Intelligence to evaluate forecasting
+                        methods.
+                      </p>
+                    )}
+                  </div>
+
+                  {summary.latest_forecast ? (
+                    <div className="mt-4 border-t border-border pt-3">
+                      <CopyableId id={summary.latest_forecast.id} label="Forecast" />
+                    </div>
+                  ) : null}
+                </section>
+              </div>
+
+              <section className="min-w-0 rounded-xl border border-border bg-surface p-5 shadow-sm">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-semibold text-text-primary">
+                      Latest Advisory Evaluation & Evidence
+                    </h2>
+                    <p className="text-xs text-text-secondary">
+                      Recorded advisory outcome within the approved fictional computational scope.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Link
+                      to="/scenario-comparison"
+                      className="text-xs font-medium text-info hover:underline"
+                    >
+                      Compare Scenarios
+                    </Link>
+                    <Link
+                      to="/decision-intelligence"
+                      className="text-xs font-medium text-info hover:underline"
+                    >
+                      Open Decision Intelligence
+                    </Link>
+                  </div>
+                </div>
+                {summary.latest_recommendation ? (
+                  <div className="space-y-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <StatusIndicator
+                        label={formatOutcomeLabel(summary.latest_recommendation.decision_outcome)}
+                        tone={
+                          summary.latest_recommendation.decision_outcome === "ALTERNATIVE_PREFERRED"
+                            ? "success"
+                            : summary.latest_recommendation.decision_outcome === "INCONCLUSIVE"
+                              ? "warning"
+                              : "info"
+                        }
+                      />
+                      <span className="text-text-secondary">
+                        Objective: {formatStatusLabel(summary.latest_recommendation.objective_code)}
+                      </span>
+                      <CopyableId id={summary.latest_recommendation.id} label="Decision" />
+                    </div>
+                    {summary.latest_recommendation.summary_text ? (
+                      <p className="text-text-primary">{summary.latest_recommendation.summary_text}</p>
+                    ) : null}
+                    {summary.latest_recommendation.evidence.length > 0 ? (
+                      <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                        {summary.latest_recommendation.evidence.slice(0, 4).map((ev, idx) => (
+                          <li
+                            key={`${ev.evidence_type}-${idx}`}
+                            className="rounded-md border border-border bg-surface-elevated p-2.5"
+                          >
+                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                              {formatStatusLabel(ev.evidence_type)}
+                            </span>
+                            <span className="mt-0.5 block break-words text-text-secondary">
+                              {ev.interpretation}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {summary.latest_recommendation.limitations.length > 0 ? (
+                      <p className="text-[11px] text-text-muted">
+                        Limitation: {summary.latest_recommendation.limitations[0]}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="text-xs text-text-muted">
+                    No advisory evaluations recorded yet. Complete an experiment in Simulation Lab
+                    and evaluate it in Decision Intelligence.
+                  </p>
+                )}
+              </section>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <section className="min-w-0 rounded-xl border border-border bg-surface p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-text-primary">Recent Forecasts</h2>
                   <Link
@@ -265,7 +519,7 @@ export function OverviewPage() {
                 )}
               </section>
 
-              <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+              <section className="min-w-0 rounded-xl border border-border bg-surface p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-text-primary">Recent Experiments</h2>
                   <Link
@@ -317,6 +571,7 @@ export function OverviewPage() {
                 )}
               </section>
             </div>
+            </>
           )}
         </>
       ) : null}

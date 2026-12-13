@@ -57,6 +57,28 @@ export interface AggregateRecordListData {
   pagination: PaginationMeta;
 }
 
+export interface DatasetSeriesPoint {
+  period_index: number;
+  period_start: string;
+  demand_count: number;
+  min_demand: number;
+  max_demand: number;
+  point_count: number;
+}
+
+export interface DatasetSeriesData {
+  dataset_version_id: string;
+  frequency: string;
+  source_type: string;
+  series_mode: "EXACT" | "BUCKET_MEAN";
+  total_records: number;
+  returned_points: number;
+  bucket_size: number;
+  coverage_start: string;
+  coverage_end: string;
+  points: DatasetSeriesPoint[];
+}
+
 export interface ValidationReportData {
   id: string;
   dataset_version_id: string | null;
@@ -120,4 +142,10 @@ export function fetchDatasetRecords(
 
 export function fetchDatasetValidation(versionId: string): Promise<ValidationReportData> {
   return apiRequest<ValidationReportData>(`/dataset-versions/${versionId}/validation`);
+}
+
+export function fetchDatasetSeries(versionId: string, maxPoints = 240): Promise<DatasetSeriesData> {
+  return apiRequest<DatasetSeriesData>(
+    `/dataset-versions/${versionId}/series?max_points=${maxPoints}`
+  );
 }
