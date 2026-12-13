@@ -8,10 +8,10 @@
     "execution_mode": "SEQUENTIAL",
     "note": "Advance implementation authorization granted by Project Owner; final product acceptance remains PENDING explicit human approval."
   },
-  "current_phase": "04",
+  "current_phase": "05",
   "last_approved_phase": "00",
-  "last_completed_report": "quality/reports/phase-03.md",
-  "next_available_phase": "04",
+  "last_completed_report": "quality/reports/phase-04.md",
+  "next_available_phase": "05",
   "status": "AUTHORIZED",
   "phases": [
     {
@@ -112,19 +112,28 @@
       "id": "04",
       "phase_code": "PH-04",
       "title": "Demand Intelligence",
-      "status": "AUTHORIZED",
+      "status": "READY_FOR_REVIEW",
       "human_acceptance": "PENDING",
-      "completed_tasks": [],
+      "completed_tasks": [
+        "PH04-T001", "PH04-T002", "PH04-T003", "PH04-T004",
+        "PH04-T005", "PH04-T006", "PH04-T007", "PH04-T008",
+        "PH04-T009", "PH04-T010", "PH04-T011", "PH04-T012",
+        "PH04-T013", "PH04-T014"
+      ],
       "pending_tasks": [],
-      "gates": {},
-      "report": null,
+      "gates": {
+        "G01": "PASS", "G02": "PASS", "G03": "PASS",
+        "G04": "PASS", "G05": "PASS", "G06": "PASS",
+        "G07": "PASS", "G08": "PENDING_APPROVAL"
+      },
+      "report": "quality/reports/phase-04.md",
       "evidence": []
     },
     {
       "id": "05",
       "phase_code": "PH-05",
       "title": "Experiment and Decision Intelligence",
-      "status": "NOT_STARTED",
+      "status": "AUTHORIZED",
       "human_acceptance": "PENDING",
       "completed_tasks": [],
       "pending_tasks": [],

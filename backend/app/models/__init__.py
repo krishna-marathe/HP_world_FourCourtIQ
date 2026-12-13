@@ -8,6 +8,7 @@ from app.models.experiment import (
     Scenario,
     ScenarioResult,
 )
+from app.models.forecast import Forecast, ForecastEvaluation, ForecastPoint
 from app.models.idempotency import IdempotencyKey
 
 __all__ = [
@@ -16,6 +17,9 @@ __all__ = [
     "DatasetVersion",
     "Experiment",
     "ExperimentRun",
+    "Forecast",
+    "ForecastEvaluation",
+    "ForecastPoint",
     "IdempotencyKey",
     "MetricResult",
     "Scenario",

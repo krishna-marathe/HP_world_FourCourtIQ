@@ -74,7 +74,7 @@ class DecisionOutcome(StrEnum):
 
 
 SUPPORTED_SCHEMA_VERSIONS: tuple[str, ...] = ("aggregate-service-v1",)
-ENABLED_MODULES: tuple[str, ...] = ("platform", "data_studio", "simulation")
+ENABLED_MODULES: tuple[str, ...] = ("platform", "data_studio", "simulation", "forecasting")
 METHODOLOGY_VERSIONS: dict[str, str] = {
     "data_validation": "1.0.0",
     "forecasting": "1.0.0",
