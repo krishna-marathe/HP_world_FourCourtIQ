@@ -9,15 +9,25 @@ from app.models.experiment import (
     Scenario,
     ScenarioResult,
 )
+from app.models.extensions import (
+    ApplicationPreference,
+    BenchmarkEntity,
+    BenchmarkSummary,
+    FinancialCalculation,
+)
 from app.models.forecast import Forecast, ForecastEvaluation, ForecastPoint
 from app.models.idempotency import IdempotencyKey
 
 __all__ = [
     "AggregateRecord",
+    "ApplicationPreference",
+    "BenchmarkEntity",
+    "BenchmarkSummary",
     "Dataset",
     "DatasetVersion",
     "Experiment",
     "ExperimentRun",
+    "FinancialCalculation",
     "Forecast",
     "ForecastEvaluation",
     "ForecastPoint",

@@ -81,6 +81,12 @@ ENABLED_MODULES: tuple[str, ...] = (
     "forecasting",
     "comparison",
     "decision",
+    "revenueguard",
+    "networkflow",
+    "history",
+    "export",
+    "sensitivity",
+    "settings",
 )
 METHODOLOGY_VERSIONS: dict[str, str] = {
     "data_validation": "1.0.0",

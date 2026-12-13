@@ -1,7 +1,12 @@
 """Simulation Lab API endpoints (API-SIM-001 through API-SIM-008)."""
 
+import json
+
+from app.analytics.simulation.engine import parse_scenario_config, run_scenario_simulation
 from app.api.dependencies import build_meta, ok
+from app.core.errors import AppError
 from app.db.session import get_db
+from app.models.experiment import Experiment, ExperimentRun
 from app.schemas.common import SuccessEnvelope
 from app.schemas.experiment import (
     ExperimentCreateRequest,
@@ -156,3 +161,53 @@ def api_get_experiment_run_results(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> SuccessEnvelope[object]:
     return ok(request, get_experiment_run_results(db, run_id))
+
+
+@router.post("/experiment-runs/{run_id}/sensitivity")
+def api_run_sensitivity_evaluation(
+    request: Request,
+    run_id: str,
+    db: Session = Depends(get_db),  # noqa: B008
+) -> SuccessEnvelope[object]:
+    """Ephemeral arrival-rate sensitivity check (+/-20%) without mutating persisted records."""
+    run = db.get(ExperimentRun, run_id)
+    if run is None:
+        raise AppError(
+            code="RECORD_NOT_FOUND", message="Experiment run not found.", status_code=404
+        )
+    exp = db.get(Experiment, run.experiment_id)
+    assert exp is not None
+
+    factors = [0.8, 1.0, 1.2]
+    series: list[dict[str, object]] = []
+    for sc in exp.scenarios:
+        base_cfg = json.loads(sc.configuration_json)
+        base_arrival = float(base_cfg.get("arrival_rate_per_period", 10.0))
+        for factor in factors:
+            perturbed = dict(base_cfg)
+            perturbed["arrival_rate_per_period"] = round(base_arrival * factor, 4)
+            perturbed["replications"] = min(int(base_cfg.get("replications", 10)), 10)
+            cfg = parse_scenario_config(perturbed)
+            metrics = {m.metric_code: m.value for m in run_scenario_simulation(cfg)}
+            series.append(
+                {
+                    "scenario_id": sc.id,
+                    "scenario_name": sc.name,
+                    "role": sc.scenario_role,
+                    "arrival_factor": factor,
+                    "arrival_rate_per_period": perturbed["arrival_rate_per_period"],
+                    "wait_p90": metrics.get("WAIT_P90"),
+                    "throughput": metrics.get("THROUGHPUT"),
+                    "resource_utilization": metrics.get("RESOURCE_UTILIZATION"),
+                }
+            )
+    return ok(
+        request,
+        {
+            "run_id": run_id,
+            "ephemeral": True,
+            "factors": factors,
+            "results": series,
+            "note": "Ephemeral sensitivity evaluation; original persisted results unchanged.",
+        },
+    )

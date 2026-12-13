@@ -49,15 +49,15 @@ const NAV_GROUPS: { group: string; items: NavItem[] }[] = [
   {
     group: "Business Intelligence",
     items: [
-      { label: "RevenueGuard", to: "/revenueguard", enabled: false, icon: IndianRupee },
-      { label: "NetworkFlow", to: "/networkflow", enabled: false, icon: Network },
+      { label: "RevenueGuard", to: "/revenueguard", enabled: true, icon: IndianRupee },
+      { label: "NetworkFlow", to: "/networkflow", enabled: true, icon: Network },
     ],
   },
   {
     group: "Management",
     items: [
-      { label: "Experiment History", to: "/experiments", enabled: false, icon: History },
-      { label: "Settings", to: "/settings", enabled: false, icon: Settings },
+      { label: "Experiment History", to: "/experiments", enabled: true, icon: History },
+      { label: "Settings", to: "/settings", enabled: true, icon: Settings },
     ],
   },
 ];
