@@ -24,7 +24,7 @@ const NAV_GROUPS: { group: string; items: NavItem[] }[] = [
     group: "Workspace",
     items: [
       { label: "Overview", to: "/", enabled: true, icon: LayoutDashboard },
-      { label: "Data Studio", to: "/data-studio", enabled: false, icon: Database },
+      { label: "Data Studio", to: "/data-studio", enabled: true, icon: Database },
       {
         label: "Demand Intelligence",
         to: "/demand-intelligence",

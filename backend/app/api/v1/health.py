@@ -9,10 +9,12 @@ from app.core.constants import (
 )
 from app.db.initialization import check_database_health
 from app.db.session import get_db
+from app.models.dataset import Dataset, DatasetVersion
 from app.schemas.common import SuccessEnvelope
 from app.schemas.platform import ApplicationInfoData, HealthData, WorkspaceSummaryData
 from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import JSONResponse
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 router = APIRouter(tags=["Platform"])
@@ -75,12 +77,24 @@ def get_application_info(request: Request) -> SuccessEnvelope[object]:
 def get_workspace_summary(
     request: Request,
     dataset_version_id: str | None = Query(default=None),
+    db: Session = Depends(get_db),  # noqa: B008
 ) -> SuccessEnvelope[object]:
-    """Return workspace summary (zero-state in Phase 01 until Phase 02-05 tables)."""
-    _ = dataset_version_id
+    """Return live workspace summary from persisted tables."""
+    dataset_count = int(db.execute(select(func.count()).select_from(Dataset)).scalar_one())
+    selected_dataset = None
+    if dataset_version_id:
+        ver = db.get(DatasetVersion, dataset_version_id)
+        if ver is not None:
+            selected_dataset = {
+                "dataset_id": ver.dataset_id,
+                "dataset_version_id": ver.id,
+                "frequency": ver.frequency,
+                "record_count": ver.record_count,
+                "source_type": ver.source_type,
+            }
     summary = WorkspaceSummaryData(
-        dataset_count=0,
-        selected_dataset=None,
+        dataset_count=dataset_count,
+        selected_dataset=selected_dataset,
         recent_forecasts=[],
         recent_experiments=[],
         available_recommendations=0,
