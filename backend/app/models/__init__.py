@@ -1,6 +1,7 @@
 """ORM models package."""
 
 from app.models.dataset import AggregateRecord, Dataset, DatasetVersion, ValidationReport
+from app.models.decision import Recommendation, RecommendationEvidence
 from app.models.experiment import (
     Experiment,
     ExperimentRun,
@@ -22,6 +23,8 @@ __all__ = [
     "ForecastPoint",
     "IdempotencyKey",
     "MetricResult",
+    "Recommendation",
+    "RecommendationEvidence",
     "Scenario",
     "ScenarioResult",
     "ValidationReport",
