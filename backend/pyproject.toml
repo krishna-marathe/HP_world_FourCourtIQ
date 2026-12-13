@@ -54,3 +54,7 @@ warn_return_any = true
 warn_unused_configs = true
 plugins = ["pydantic.mypy"]
 mypy_path = "."
+
+[[tool.mypy.overrides]]
+module = ["scipy", "scipy.*"]
+ignore_missing_imports = true
